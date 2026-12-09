@@ -1,6 +1,7 @@
 import { validationError } from '../errors/AppError.js'
 
-// Checks the mode chosen in the "choose mode" dialog (US24, US25) against the test.
+// Checks the mode chosen in the "choose mode" dialog (US24, US25) against the test,
+// with its style: practice or exam (real test conditions).
 // Returns a clean mode object, or throws a validation error listing what is wrong.
 export function checkMode(mode, test) {
   const sectionCount = test.sections.length
@@ -21,6 +22,12 @@ export function checkMode(mode, test) {
     problems.push({ field: 'mode.sectionIndexes', message: 'a full attempt includes every section' })
   }
 
+  // Older clients send no style: they get practice, as before
+  const style = mode?.style ?? 'practice'
+  if (!['practice', 'exam'].includes(style)) {
+    problems.push({ field: 'mode.style', message: 'style must be practice or exam' })
+  }
+
   const minutes = mode?.timeLimitMin
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
     problems.push({ field: 'mode.timeLimitMin', message: 'timeLimitMin must be a whole number from 1 to 180' })
@@ -30,5 +37,5 @@ export function checkMode(mode, test) {
     throw validationError(problems)
   }
 
-  return { type: mode.type, sectionIndexes: indexes, timeLimitMin: minutes }
+  return { type: mode.type, sectionIndexes: indexes, timeLimitMin: minutes, style }
 }

@@ -251,3 +251,16 @@ test('someone else cannot delete my attempt, and a class attempt cannot be delet
   assert.equal(classAttempt.status, 409)
   assert.equal(classAttempt.body.error.code, 'ATTEMPT_IN_CLASS')
 })
+
+test('an attempt in exam style keeps its style after a reload', async () => {
+  const { authHeader, test: savedTest } = await setUp()
+
+  const started = await request(app)
+    .post('/api/attempts')
+    .set('Authorization', authHeader)
+    .send({ testId: savedTest.id, mode: { ...fullMode, style: 'exam' } })
+  assert.equal(started.status, 201)
+
+  const reopened = await request(app).get(`/api/attempts/${started.body.attempt.id}`).set('Authorization', authHeader)
+  assert.equal(reopened.body.attempt.mode.style, 'exam')
+})

@@ -51,3 +51,64 @@
   color: #9a3412;
   font-size: 14px;
 }
+
+/* Practice or exam: two small cards, each showing the page colour it gives */
+.mode-styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.mode-styles legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.mode-style {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.mode-style.practice {
+  background: #fdfbf5;
+}
+
+.mode-style.exam {
+  background: var(--white);
+}
+
+.mode-style span {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mode-style:hover,
+.mode-style.selected {
+  border-color: var(--primary);
+}
+
+.mode-style.selected {
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* The radio stays for the keyboard but is not drawn */
+.mode-style input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode-style:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}

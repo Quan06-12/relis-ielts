@@ -18,6 +18,7 @@ test('a full attempt with every section is accepted', () => {
     type: 'full',
     sectionIndexes: [0, 1, 2],
     timeLimitMin: 60,
+    style: 'practice',
   })
 })
 
@@ -45,4 +46,9 @@ test('time limit must be 1 to 180 whole minutes', () => {
   assert.deepEqual(fieldsOf(() => checkMode({ type: 'parts', sectionIndexes: [0], timeLimitMin: 2.5 }, threePassages)), [
     'mode.timeLimitMin',
   ])
+})
+
+test('the style is practice by default, exam when asked, and nothing else', () => {
+  assert.equal(checkMode({ type: 'parts', sectionIndexes: [0], timeLimitMin: 20, style: 'exam' }, threePassages).style, 'exam')
+  assert.deepEqual(fieldsOf(() => checkMode({ type: 'parts', sectionIndexes: [0], timeLimitMin: 20, style: 'speed' }, threePassages)), ['mode.style'])
 })
