@@ -1,0 +1,34 @@
+.test-image {
+  margin: 14px 0;
+}
+
+.test-image a {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+
+.test-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 520px;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.test-image a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* A picture for one question sits a little indented under its prompt */
+.test-image.question-image {
+  margin: 8px 0 10px;
+}
+
+.test-image.question-image img {
+  max-height: 320px;
+}

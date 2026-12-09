@@ -1,5 +1,6 @@
 import { splitGap, groupHeading, isGapGroup } from '../attempt/questionText.js'
 import { answerStatus } from './reviewHelpers.js'
+import TestImage from '../../components/TestImage.jsx'
 
 // One group on the review page, laid out like the test itself:
 // gaps show "my answer → right answer", options show the right one in green and a wrong choice in red.
@@ -9,6 +10,7 @@ export default function ReviewGroup({ group, answerById, selectedId, onSelect })
     <section className="question-group">
       <h3 className="question-heading">{groupHeading(group.questions)}</h3>
       <p className="question-instruction">{group.instruction}</p>
+      <TestImage url={group.imageUrl} alt={`Hình cho ${groupHeading(group.questions)}`} />
 
       {isGapGroup(group.type) ? (
         <div className="notes-box">
@@ -16,6 +18,7 @@ export default function ReviewGroup({ group, answerById, selectedId, onSelect })
             {group.questions.map((question) => (
               <li key={question.id} id={`question-${question.number}`}>
                 <ReviewGapLine question={question} answer={answerById.get(question.id)} onSelect={() => onSelect(question)} />
+                <TestImage url={question.imageUrl} alt={`Hình cho câu ${question.number}`} className="question-image" />
                 {question.id === selectedId && <Explanation question={question} />}
               </li>
             ))}
@@ -27,6 +30,7 @@ export default function ReviewGroup({ group, answerById, selectedId, onSelect })
             <p className="question-prompt">
               <span className={`question-number ${answerStatus(answerById.get(question.id))}`}>{question.number}</span> {question.prompt}
             </p>
+            <TestImage url={question.imageUrl} alt={`Hình cho câu ${question.number}`} className="question-image" />
             <ReviewOptions question={question} answer={answerById.get(question.id)} onSelect={() => onSelect(question)} />
             {question.id === selectedId && <Explanation question={question} />}
           </div>

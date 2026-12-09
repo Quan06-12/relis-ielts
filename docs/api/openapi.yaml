@@ -370,7 +370,7 @@ paths:
                 kind:
                   type: string
                   enum: [image, audio]
-                  description: image ≤ 2 MB (jpg, png, webp); audio ≤ 30 MB (mp3, m4a)
+                  description: image ≤ 5 MB (jpg, png, webp); audio ≤ 30 MB (mp3, m4a)
       responses:
         '201':
           description: Uploaded
@@ -1570,6 +1570,10 @@ components:
         passage:
           type: string
           description: Reading only
+        images:
+          type: array
+          description: Reading only; pictures between paragraphs, kept outside the text so evidence positions never move
+          items: { $ref: '#/components/schemas/PassageImage' }
         audioUrl:
           type: [string, 'null']
           format: uri
@@ -1587,6 +1591,10 @@ components:
       properties:
         type: { $ref: '#/components/schemas/QuestionType' }
         instruction: { type: string }
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+          description: Optional https picture for the whole group, e.g. a map or diagram to label
         questions:
           type: array
           items: { $ref: '#/components/schemas/Question' }
@@ -1619,6 +1627,20 @@ components:
           oneOf:
             - $ref: '#/components/schemas/TextRange'
             - type: 'null'
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+          description: Optional https picture shown with the question
+
+    PassageImage:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri, description: https only }
+        afterParagraph:
+          type: integer
+          minimum: 0
+          description: 0 = before the first paragraph, 1 = after paragraph A, 2 = after B …
 
     TextRange:
       type: object
@@ -1644,6 +1666,9 @@ components:
             properties:
               title: { type: string }
               passage: { type: string }
+              images:
+                type: array
+                items: { $ref: '#/components/schemas/PassageImage' }
               audioUrl: { type: [string, 'null'], format: uri }
               audioDurationSec: { type: [number, 'null'] }
               groups:
@@ -1653,6 +1678,7 @@ components:
                   properties:
                     type: { $ref: '#/components/schemas/QuestionType' }
                     instruction: { type: string }
+                    imageUrl: { type: [string, 'null'], format: uri }
                     questions:
                       type: array
                       items:
@@ -1664,6 +1690,7 @@ components:
                           options:
                             type: array
                             items: { type: string }
+                          imageUrl: { type: [string, 'null'], format: uri }
 
     AttemptMode:
       type: object
@@ -1803,6 +1830,9 @@ components:
               index: { type: integer }
               title: { type: string }
               passage: { type: string }
+              images:
+                type: array
+                items: { $ref: '#/components/schemas/PassageImage' }
               audioUrl: { type: [string, 'null'] }
               transcript: { type: string }
               groups:
@@ -1812,6 +1842,7 @@ components:
                   properties:
                     type: { $ref: '#/components/schemas/QuestionType' }
                     instruction: { type: string }
+                    imageUrl: { type: [string, 'null'], format: uri }
                     questions:
                       type: array
                       items:
@@ -1823,6 +1854,7 @@ components:
                           options: { type: array, items: { type: string } }
                           answers: { type: array, items: { type: string } }
                           explanation: { type: array, items: { type: string } }
+                          imageUrl: { type: [string, 'null'], format: uri }
                           evidence:
                             oneOf:
                               - $ref: '#/components/schemas/TextRange'
