@@ -370,7 +370,7 @@ paths:
                 kind:
                   type: string
                   enum: [image, audio]
-                  description: image ≤ 2 MB (jpg, png, webp); audio ≤ 30 MB (mp3, m4a)
+                  description: image ≤ 5 MB (jpg, png, webp); audio ≤ 30 MB (mp3, m4a)
       responses:
         '201':
           description: Uploaded
@@ -388,6 +388,77 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '413':
           description: File too large (`FILE_TOO_LARGE`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /tests/import:
+    post:
+      operationId: importTest
+      tags: [Tests]
+      summary: Create a draft test from a PDF or Word file, read by Gemini
+      description: |
+        Google accounts only (guests get 403 `GUEST_NOT_ALLOWED`), at most 10 files per user a day.
+        Gemini (free tier) finds the passages or transcripts, the question groups and types, and the answers
+        and evidence when the file has an answer key; it never answers the questions itself.
+        The result is saved as a draft for the teacher to check in the editor. The file is not stored.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, skill]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF (scanned pages work too) or Word .docx, at most 10 MB
+                skill: { $ref: '#/components/schemas/Skill' }
+                title:
+                  type: string
+                  description: Optional; otherwise the title in the file, or the file name
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  test: { $ref: '#/components/schemas/Test' }
+                  summary:
+                    type: object
+                    description: What the teacher still has to check
+                    properties:
+                      questionCount: { type: integer }
+                      sectionCount: { type: integer }
+                      withoutAnswer: { type: integer, description: Questions with no answer (the file had no answer key) }
+                      withoutEvidence: { type: integer, description: Answered questions whose evidence was not found in the text }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Guest account (`GUEST_NOT_ALLOWED`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: File too large (`FILE_TOO_LARGE`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: No text or no question found in the file (`IMPORT_EMPTY`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: More than 10 files today (`TOO_MANY_IMPORTS`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '502':
+          description: Gemini failed, free quota used up or no API key on the server (`AI_IMPORT_FAILED`)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1570,6 +1641,10 @@ components:
         passage:
           type: string
           description: Reading only
+        images:
+          type: array
+          description: Reading only; pictures between paragraphs, kept outside the text so evidence positions never move
+          items: { $ref: '#/components/schemas/PassageImage' }
         audioUrl:
           type: [string, 'null']
           format: uri
@@ -1587,6 +1662,10 @@ components:
       properties:
         type: { $ref: '#/components/schemas/QuestionType' }
         instruction: { type: string }
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+          description: Optional https picture for the whole group, e.g. a map or diagram to label
         questions:
           type: array
           items: { $ref: '#/components/schemas/Question' }
@@ -1619,6 +1698,20 @@ components:
           oneOf:
             - $ref: '#/components/schemas/TextRange'
             - type: 'null'
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+          description: Optional https picture shown with the question
+
+    PassageImage:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri, description: https only }
+        afterParagraph:
+          type: integer
+          minimum: 0
+          description: 0 = before the first paragraph, 1 = after paragraph A, 2 = after B …
 
     TextRange:
       type: object
@@ -1644,6 +1737,9 @@ components:
             properties:
               title: { type: string }
               passage: { type: string }
+              images:
+                type: array
+                items: { $ref: '#/components/schemas/PassageImage' }
               audioUrl: { type: [string, 'null'], format: uri }
               audioDurationSec: { type: [number, 'null'] }
               groups:
@@ -1653,6 +1749,7 @@ components:
                   properties:
                     type: { $ref: '#/components/schemas/QuestionType' }
                     instruction: { type: string }
+                    imageUrl: { type: [string, 'null'], format: uri }
                     questions:
                       type: array
                       items:
@@ -1664,6 +1761,7 @@ components:
                           options:
                             type: array
                             items: { type: string }
+                          imageUrl: { type: [string, 'null'], format: uri }
 
     AttemptMode:
       type: object
@@ -1679,6 +1777,11 @@ components:
           minItems: 1
           example: [0, 1, 2]
         timeLimitMin: { type: integer, minimum: 1, maximum: 180 }
+        style:
+          type: string
+          enum: [practice, exam]
+          default: practice
+          description: 'practice: ivory page, Listening audio can be moved and sped up. exam: white page, audio at normal speed, cannot be moved'
 
     Answer:
       type: object
@@ -1803,6 +1906,9 @@ components:
               index: { type: integer }
               title: { type: string }
               passage: { type: string }
+              images:
+                type: array
+                items: { $ref: '#/components/schemas/PassageImage' }
               audioUrl: { type: [string, 'null'] }
               transcript: { type: string }
               groups:
@@ -1812,6 +1918,7 @@ components:
                   properties:
                     type: { $ref: '#/components/schemas/QuestionType' }
                     instruction: { type: string }
+                    imageUrl: { type: [string, 'null'], format: uri }
                     questions:
                       type: array
                       items:
@@ -1823,6 +1930,7 @@ components:
                           options: { type: array, items: { type: string } }
                           answers: { type: array, items: { type: string } }
                           explanation: { type: array, items: { type: string } }
+                          imageUrl: { type: [string, 'null'], format: uri }
                           evidence:
                             oneOf:
                               - $ref: '#/components/schemas/TextRange'

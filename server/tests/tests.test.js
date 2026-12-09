@@ -136,3 +136,40 @@ test('US23: filters combine, and "done" splits tests I have submitted from the o
   assert.deepEqual(done.body.items.map((item) => item.title), ['Taken'])
   assert.deepEqual(notDoneFull.body.items.map((item) => item.title), ['Not taken'])
 })
+
+// Pictures in passages, groups and questions (maps, diagrams, figures)
+function sectionsWithPictures() {
+  const sections = sampleSections()
+  sections[0].images = [{ url: 'https://res.cloudinary.com/demo/figure.png', afterParagraph: 1 }]
+  sections[0].groups[0].imageUrl = 'https://res.cloudinary.com/demo/map.png'
+  sections[0].groups[0].questions[0].imageUrl = 'https://res.cloudinary.com/demo/q1.png'
+  return sections
+}
+
+test('pictures are saved and sent with the play view', async () => {
+  const { authHeader } = await createSignedInUser()
+  const draft = await createDraft(authHeader)
+
+  const saved = await request(app).put(`/api/tests/${draft.id}`).set('Authorization', authHeader).send({ title: 'T', sections: sectionsWithPictures() })
+  assert.equal(saved.status, 200)
+  assert.deepEqual(saved.body.test.sections[0].images, [{ url: 'https://res.cloudinary.com/demo/figure.png', afterParagraph: 1 }])
+
+  const play = await request(app).get(`/api/tests/${draft.id}/play`).set('Authorization', authHeader)
+  const section = play.body.test.sections[0]
+  assert.deepEqual(section.images, [{ url: 'https://res.cloudinary.com/demo/figure.png', afterParagraph: 1 }])
+  assert.equal(section.groups[0].imageUrl, 'https://res.cloudinary.com/demo/map.png')
+  assert.equal(section.groups[0].questions[0].imageUrl, 'https://res.cloudinary.com/demo/q1.png')
+  assert.equal(section.groups[0].questions[1].imageUrl, null)
+})
+
+test('a picture link that is not https is a validation error', async () => {
+  const { authHeader } = await createSignedInUser()
+  const draft = await createDraft(authHeader)
+  const sections = sampleSections()
+  sections[0].groups[0].imageUrl = 'javascript:alert(1)'
+
+  const response = await request(app).put(`/api/tests/${draft.id}`).set('Authorization', authHeader).send({ title: 'T', sections })
+
+  assert.equal(response.status, 400)
+  assert.equal(response.body.error.code, 'VALIDATION_ERROR')
+})

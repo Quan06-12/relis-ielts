@@ -1,8 +1,8 @@
 import { AppError, validationError } from '../errors/AppError.js'
 
-// Which files each kind accepts (US12 cover image, US14 audio)
+// Which files each kind accepts (US12 cover image and pictures in passages and questions, US14 audio)
 export const UPLOAD_RULES = {
-  image: { maxBytes: 2 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp'] },
+  image: { maxBytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp'] },
   audio: { maxBytes: 30 * 1024 * 1024, types: ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac'] },
 }
 

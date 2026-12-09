@@ -767,3 +767,153 @@ fieldset.editor-field {
     flex-basis: calc(100% - 38px);
   }
 }
+
+/* ---- Pictures (group, question, passage) ---- */
+.image-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.test-image.editor-image {
+  margin: 6px 0 8px;
+}
+
+.test-image.editor-image img {
+  max-height: 220px;
+}
+
+/* Pictures inside the passage preview line up with the paragraph text, not the A/B/C labels */
+.passage-view .test-image {
+  margin: 0 0 16px 28px;
+}
+
+.passage-images {
+  gap: 10px;
+}
+
+.passage-image-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.passage-image-row img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.passage-image-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.passage-image-row select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font: inherit;
+}
+
+.passage-image-row .link-button {
+  margin-left: auto;
+}
+
+/* ---- New test from a file (PDF, Word) ---- */
+.choice-tile.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.choice-tile.disabled:hover {
+  border-color: var(--border);
+}
+
+.import-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1.5px dashed var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.import-drop svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.import-drop strong {
+  color: var(--text);
+}
+
+.import-drop:hover,
+.import-drop.chosen {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.import-drop:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The file input covers the box so a click anywhere (or a dropped file) reaches it */
+.import-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.import-notes {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.import-notes li + li {
+  margin-top: 4px;
+}
+
+/* After an import: what the teacher still has to check */
+.import-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: #fffbea;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.import-banner p {
+  margin: 0;
+  flex: 1;
+}
+
+.import-banner .link-button {
+  flex: none;
+}

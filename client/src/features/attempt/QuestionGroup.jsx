@@ -1,4 +1,5 @@
 import { splitGap, groupHeading, isGapGroup } from './questionText.js'
+import TestImage from '../../components/TestImage.jsx'
 
 // One group of questions as in the computer-delivered IELTS: "Questions 1–7", the instruction,
 // then either a box of notes with a gap in each line (completion, short answer)
@@ -8,6 +9,7 @@ export default function QuestionGroup({ group, answers, onAnswer, onFocusQuestio
     <section className="question-group">
       <h3 className="question-heading">{groupHeading(group.questions)}</h3>
       <p className="question-instruction">{group.instruction}</p>
+      <TestImage url={group.imageUrl} alt={`Hình cho ${groupHeading(group.questions)}`} />
 
       {isGapGroup(group.type) ? (
         <div className="notes-box">
@@ -29,6 +31,7 @@ export default function QuestionGroup({ group, answers, onAnswer, onFocusQuestio
             <p className="question-prompt">
               <span className="question-number">{question.number}</span> {question.prompt}
             </p>
+            <TestImage url={question.imageUrl} alt={`Hình cho câu ${question.number}`} className="question-image" />
             <OptionRows
               type={group.type}
               question={question}
@@ -61,6 +64,7 @@ function GapLine({ question, value, onChange, onFocus }) {
         onFocus={onFocus}
       />
       {after}
+      <TestImage url={question.imageUrl} alt={`Hình cho câu ${question.number}`} className="question-image" />
     </li>
   )
 }

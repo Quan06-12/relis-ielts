@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import SlideHighlight from '../../components/SlideHighlight.jsx'
 import FileUploadButton from './FileUploadButton.jsx'
 import { evidenceFromSelection, evidenceSnippet } from './evidence.js'
 import { paragraphRanges, paragraphSegments, sectionMarks } from './passageView.js'
+import TestImage from '../../components/TestImage.jsx'
+import { imagesAfter, placeOptions } from '../../components/passageImages.js'
 
 // Left half of the editor (wireframe): the passage or transcript of the selected section.
 // "Gắn bằng chứng" shows the text as the student sees it; select words, then attach them to the open question.
@@ -41,6 +43,11 @@ export default function PassagePane({ test, sectionIndex, onSelectSection, numbe
   }
 
   const marks = sectionMarks(section, numbers)
+  const images = isReading ? section.images ?? [] : []
+
+  function changeImages(nextImages) {
+    onChangeSection({ images: nextImages })
+  }
 
   return (
     <div className="passage-pane">
@@ -97,6 +104,39 @@ export default function PassagePane({ test, sectionIndex, onSelectSection, numbe
                 onChange={(event) => onChangeSection(isReading ? { passage: event.target.value } : { transcript: event.target.value })}
               />
             </label>
+            {isReading && (
+              <div className="editor-field passage-images">
+                Hình trong bài <small>(chèn giữa các đoạn; không làm lệch bằng chứng đã gắn)</small>
+                {images.map((image, index) => (
+                  <div key={`${image.url}-${index}`} className="passage-image-row">
+                    <img src={image.url} alt={`Hình ${index + 1}`} />
+                    <label>
+                      Vị trí
+                      <select
+                        value={image.afterParagraph}
+                        onChange={(event) =>
+                          changeImages(images.map((item, position) => (position === index ? { ...item, afterParagraph: Number(event.target.value) } : item)))
+                        }
+                      >
+                        {placeOptions(text).map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="button" className="link-button danger" onClick={() => changeImages(images.filter((_, position) => position !== index))}>
+                      Bỏ ảnh
+                    </button>
+                  </div>
+                ))}
+                <FileUploadButton
+                  kind="image"
+                  accept="image/jpeg,image/png,image/webp"
+                  label="+ Chèn hình (jpg, png, webp, tối đa 5 MB)"
+                  // A new picture goes after the last paragraph; the teacher can move it
+                  onUploaded={({ url }) => changeImages([...images, { url, afterParagraph: placeOptions(text).length - 1 }])}
+                />
+              </div>
+            )}
           </div>
         ) : (
           <>
@@ -128,8 +168,12 @@ export default function PassagePane({ test, sectionIndex, onSelectSection, numbe
             ) : (
               <article className="passage-view" onMouseUp={readSelection} onKeyUp={readSelection}>
                 <h2>{section.title || `${sectionWord} ${sectionIndex + 1}`}</h2>
-                {paragraphRanges(text, isReading).map((paragraph) => (
-                  <div key={paragraph.start} className="passage-paragraph">
+                {imagesAfter(images, 0, paragraphRanges(text).length).map((image, index) => (
+                  <TestImage key={`top-${index}`} url={image.url} />
+                ))}
+                {paragraphRanges(text, isReading).map((paragraph, paragraphIndex, all) => (
+                  <Fragment key={paragraph.start}>
+                  <div className="passage-paragraph">
                     {paragraph.label && <span className="paragraph-label">{paragraph.label}</span>}
                     <p>
                       {paragraphSegments(paragraph, marks).map((segment) => (
@@ -144,6 +188,10 @@ export default function PassagePane({ test, sectionIndex, onSelectSection, numbe
                       ))}
                     </p>
                   </div>
+                  {imagesAfter(images, paragraphIndex + 1, all.length).map((image, index) => (
+                    <TestImage key={index} url={image.url} />
+                  ))}
+                  </Fragment>
                 ))}
               </article>
             )}

@@ -1,5 +1,6 @@
 import { QUESTION_TYPES } from './editorState.js'
 import QuestionEditor from './QuestionEditor.jsx'
+import ImageField from './ImageField.jsx'
 
 // A group of questions sharing one type and instruction, e.g. "Questions 1–5" (US15).
 export default function GroupEditor({ group, groupNumber, numbers, openKey, onToggleQuestion, evidenceText, evidenceLabel, actions }) {
@@ -26,6 +27,13 @@ export default function GroupEditor({ group, groupNumber, numbers, openKey, onTo
           onChange={(event) => actions.changeGroup({ instruction: event.target.value })}
         />
       </label>
+
+      <ImageField
+        label="Ảnh của nhóm"
+        hint="(không bắt buộc: bản đồ, sơ đồ, bảng cần điền… hiện phía trên các câu hỏi)"
+        url={group.imageUrl ?? null}
+        onChange={(imageUrl) => actions.changeGroup({ imageUrl })}
+      />
 
       <div className="question-list">
         {group.questions.map((question, questionIndex) => (

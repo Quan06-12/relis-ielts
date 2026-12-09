@@ -7,7 +7,7 @@ import { timeChoices, audioMinutes } from './timeOptions.js'
 import './ModeDialog.css'
 
 // "Choose mode" dialog before a test starts (US24, US25, US26):
-// full test or some sections, and how many minutes.
+// full test or some sections, how many minutes, and practice or exam style.
 // classId is given when the test is opened from a class library (US22),
 // assignmentId when it is homework with a deadline (US44).
 export default function ModeDialog({ testId, classId = null, assignmentId = null, onClose }) {
@@ -16,6 +16,7 @@ export default function ModeDialog({ testId, classId = null, assignmentId = null
   const [isFullTest, setIsFullTest] = useState(true)
   const [chosenSections, setChosenSections] = useState([0])
   const [minutes, setMinutes] = useState(null)
+  const [style, setStyle] = useState('practice') // 'practice' | 'exam'
   const [error, setError] = useState('')
   const [unfinishedAttemptId, setUnfinishedAttemptId] = useState(null)
 
@@ -49,7 +50,7 @@ export default function ModeDialog({ testId, classId = null, assignmentId = null
   async function handleStart() {
     setError('')
     try {
-      const mode = { type: isFullTest ? 'full' : 'parts', sectionIndexes, timeLimitMin: selectedMinutes }
+      const mode = { type: isFullTest ? 'full' : 'parts', sectionIndexes, timeLimitMin: selectedMinutes, style }
       const { attempt } = await startAttempt(test.id, mode, classId, assignmentId)
       navigate(`/attempts/${attempt.id}`)
     } catch (startError) {
@@ -88,6 +89,20 @@ export default function ModeDialog({ testId, classId = null, assignmentId = null
           ))}
         </fieldset>
       )}
+
+      <fieldset className="mode-styles">
+        <legend>Chế độ</legend>
+        <label className={style === 'practice' ? 'mode-style practice selected' : 'mode-style practice'}>
+          <input type="radio" name="mode-style" checked={style === 'practice'} onChange={() => setStyle('practice')} />
+          <strong>Luyện tập</strong>
+          <span>{test.skill === 'listening' ? 'Nền ngà dịu mắt, tua audio và đổi tốc độ thoải mái' : 'Nền ngà dịu mắt như giấy, đọc lâu không mỏi'}</span>
+        </label>
+        <label className={style === 'exam' ? 'mode-style exam selected' : 'mode-style exam'}>
+          <input type="radio" name="mode-style" checked={style === 'exam'} onChange={() => setStyle('exam')} />
+          <strong>Thi thật</strong>
+          <span>{test.skill === 'listening' ? 'Nền trắng như phòng thi, audio không tua được, tốc độ 1.0x' : 'Nền trắng như màn hình thi trên máy'}</span>
+        </label>
+      </fieldset>
 
       <label className="mode-time">
         Thời gian

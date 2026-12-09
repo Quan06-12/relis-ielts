@@ -44,6 +44,9 @@ const attemptSchema = new mongoose.Schema(
       type: { type: String, enum: ['full', 'parts'], required: true },
       sectionIndexes: { type: [Number], required: true },
       timeLimitMin: { type: Number, required: true, min: 1, max: 180 },
+      // practice: ivory page, Listening audio can be moved and sped up
+      // exam: white page like the test room, audio plays at normal speed and cannot be moved
+      style: { type: String, enum: ['practice', 'exam'], default: 'practice' },
     },
     status: { type: String, enum: ['in_progress', 'submitted'], default: 'in_progress' },
     answers: { type: [answerSchema], default: [] },

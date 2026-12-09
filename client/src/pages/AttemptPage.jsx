@@ -8,6 +8,8 @@ import QuestionGroup from '../features/attempt/QuestionGroup.jsx'
 import PartNavigator from '../features/attempt/PartNavigator.jsx'
 import { scrollToQuestion } from '../features/attempt/scrollToQuestion.js'
 import AudioPlayer from '../features/attempt/AudioPlayer.jsx'
+import ExamAudioPlayer from '../features/attempt/ExamAudioPlayer.jsx'
+import { clearPlayed } from '../features/attempt/examAudio.js'
 import SplitPane from '../components/SplitPane.jsx'
 import { backupPending, loadPending, clearPending } from '../features/attempt/pendingBackup.js'
 import HighlightablePassage from '../features/attempt/HighlightablePassage.jsx'
@@ -31,6 +33,7 @@ export default function AttemptPage() {
   const [answers, setAnswers] = useState({})            // { questionId: ["value"] }
   const [initialSeconds, setInitialSeconds] = useState(null)
   const [currentSection, setCurrentSection] = useState(0)
+  const [style, setStyle] = useState('practice') // 'practice' | 'exam', chosen in the mode dialog
   const [currentNumber, setCurrentNumber] = useState(1) // the question being worked on, boxed in the bottom bar
   const [isConfirmingSubmit, setIsConfirmingSubmit] = useState(false)
   const [error, setError] = useState('')
@@ -103,6 +106,7 @@ export default function AttemptPage() {
           clearPending(attemptId)
           clearHighlights(attemptId)
           clearNotes(attemptId)
+          clearPlayed(attemptId)
           goToReview()
           return
         }
@@ -113,6 +117,7 @@ export default function AttemptPage() {
 
         const chosenSections = attempt.mode.sectionIndexes.map((index) => loadedTest.sections[index])
         setTest(loadedTest)
+        setStyle(attempt.mode.style === 'exam' ? 'exam' : 'practice')
         setSections(chosenSections)
         setCurrentNumber(questionsOf(chosenSections)[0]?.number ?? 1)
         setAnswers({
@@ -148,6 +153,7 @@ export default function AttemptPage() {
       clearPending(attemptId)
       clearHighlights(attemptId)
       clearNotes(attemptId)
+      clearPlayed(attemptId)
       goToReview()
     } catch (submitError) {
       isSubmitting.current = false
@@ -199,7 +205,7 @@ export default function AttemptPage() {
   const groupProps = { answers, onAnswer: handleAnswer, onFocusQuestion: (question) => setCurrentNumber(question.number) }
 
   return (
-    <div className="attempt-page">
+    <div className={style === 'exam' ? 'attempt-page exam' : 'attempt-page'}>
       <header className="attempt-header">
         <button type="button" className="leave-button" onClick={handleSaveAndLeave} disabled={isLeaving}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -219,6 +225,8 @@ export default function AttemptPage() {
 
       {error && <p className="attempt-error" role="alert">{error}</p>}
 
+      {style === 'exam' && <PartIntro skill={test.skill} index={currentSection} questions={questionsOf([section])} />}
+
 
       {test.skill === 'reading' ? (
         // US27: passage on the left, questions on the right, each scrolls on its own;
@@ -233,6 +241,7 @@ export default function AttemptPage() {
                 key={currentSection}
                 title={section.title}
                 passage={section.passage}
+                images={section.images ?? []}
                 ranges={highlights[currentSection] ?? []}
                 notes={notes[currentSection] ?? []}
                 onChange={handleHighlightsChange}
@@ -249,10 +258,15 @@ export default function AttemptPage() {
           />
         </main>
       ) : (
-        // US28, US29: audio player with play, pause, seek and speed, then the questions
+        // US28, US29: audio player with play, pause, seek and speed, then the questions.
+        // Exam style: play and pause only, at normal speed, and the place reached is kept.
         <main className="attempt-listening">
           {section.audioUrl ? (
-            <AudioPlayer src={section.audioUrl} />
+            style === 'exam' ? (
+              <ExamAudioPlayer key={currentSection} src={section.audioUrl} attemptId={attemptId} partKey={currentSection} />
+            ) : (
+              <AudioPlayer src={section.audioUrl} />
+            )
           ) : (
             <p className="attempt-error">Phần này chưa có audio.</p>
           )}
@@ -312,5 +326,18 @@ function SaveStatus({ status }) {
       </svg>
       Đã lưu · {time}
     </span>
+  )
+}
+
+// Exam style: the grey band of the computer-delivered test, "Part 1 · Read the text and answer questions 1–13"
+function PartIntro({ skill, index, questions }) {
+  const first = questions[0]?.number
+  const last = questions.at(-1)?.number
+  const range = first === last ? `question ${first}` : `questions ${first}–${last}`
+  return (
+    <div className="part-intro">
+      <strong>Part {index + 1}</strong>
+      <span>{skill === 'reading' ? `Read the text and answer ${range}.` : `Listen and answer ${range}.`}</span>
+    </div>
   )
 }
