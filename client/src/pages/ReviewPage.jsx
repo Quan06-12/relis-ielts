@@ -134,7 +134,7 @@ export default function ReviewPage() {
                 <h2>{section.title}</h2>
                 <p className="highlight-hint">Bôi đen một từ để thêm vào từ vựng</p>
                 <WordPicker text={section.passage} newSetName={vocabSetName}>
-                  <MarkedText text={section.passage} evidence={evidence} />
+                  <MarkedText text={section.passage} evidence={evidence} images={section.images ?? []} />
                 </WordPicker>
               </article>
             }

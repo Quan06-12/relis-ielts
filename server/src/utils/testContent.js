@@ -51,16 +51,19 @@ export function toPlayView(test) {
     sections: test.sections.map((section) => ({
       title: section.title,
       passage: section.passage,
+      images: passageImages(section),
       audioUrl: section.audioUrl,
       audioDurationSec: section.audioDurationSec,
       groups: section.groups.map((group) => ({
         type: group.type,
         instruction: group.instruction,
+        imageUrl: group.imageUrl ?? null,
         questions: group.questions.map((question) => ({
           id: String(question.id ?? question._id),
           number: question.number,
           prompt: question.prompt,
           options: question.options,
+          imageUrl: question.imageUrl ?? null,
         })),
       })),
     })),
@@ -83,16 +86,19 @@ export function toReviewView(test, sectionIndexes) {
         index,
         title: section.title,
         passage: section.passage,
+        images: passageImages(section),
         audioUrl: section.audioUrl,
         transcript: section.transcript,
         groups: section.groups.map((group) => ({
           type: group.type,
           instruction: group.instruction,
+          imageUrl: group.imageUrl ?? null,
           questions: group.questions.map((question) => ({
             id: String(question.id ?? question._id),
             number: question.number,
             prompt: question.prompt,
             options: question.options,
+            imageUrl: question.imageUrl ?? null,
             answers: question.answers,
             explanation: question.explanation,
             evidence: question.evidence ?? null,
@@ -100,6 +106,11 @@ export function toReviewView(test, sectionIndexes) {
         })),
       })),
   }
+}
+
+// Pictures between the paragraphs of a passage, as plain objects
+function passageImages(section) {
+  return (section.images ?? []).map((image) => ({ url: image.url, afterParagraph: image.afterParagraph }))
 }
 
 // One card in the test library

@@ -233,6 +233,7 @@ export default function AttemptPage() {
                 key={currentSection}
                 title={section.title}
                 passage={section.passage}
+                images={section.images ?? []}
                 ranges={highlights[currentSection] ?? []}
                 notes={notes[currentSection] ?? []}
                 onChange={handleHighlightsChange}

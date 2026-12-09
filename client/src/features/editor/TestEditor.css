@@ -768,6 +768,66 @@ fieldset.editor-field {
   }
 }
 
+/* ---- Pictures (group, question, passage) ---- */
+.image-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.test-image.editor-image {
+  margin: 6px 0 8px;
+}
+
+.test-image.editor-image img {
+  max-height: 220px;
+}
+
+/* Pictures inside the passage preview line up with the paragraph text, not the A/B/C labels */
+.passage-view .test-image {
+  margin: 0 0 16px 28px;
+}
+
+.passage-images {
+  gap: 10px;
+}
+
+.passage-image-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.passage-image-row img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.passage-image-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.passage-image-row select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font: inherit;
+}
+
+.passage-image-row .link-button {
+  margin-left: auto;
+
 /* ---- New test from a file (PDF, Word) ---- */
 .choice-tile.disabled {
   cursor: not-allowed;

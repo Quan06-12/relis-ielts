@@ -41,11 +41,12 @@ export function newQuestion(type, previousQuestion = null) {
     answers: [],
     explanation: [],
     evidence: null,
+    imageUrl: null,
   }
 }
 
 export function newGroup(type) {
-  return { key: temporaryKey(), type, instruction: '', questions: [newQuestion(type)] }
+  return { key: temporaryKey(), type, instruction: '', imageUrl: null, questions: [newQuestion(type)] }
 }
 
 // ---- updates: (test, positions..., changes) → new test ----
