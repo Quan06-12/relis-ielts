@@ -1777,6 +1777,11 @@ components:
           minItems: 1
           example: [0, 1, 2]
         timeLimitMin: { type: integer, minimum: 1, maximum: 180 }
+        style:
+          type: string
+          enum: [practice, exam]
+          default: practice
+          description: 'practice: ivory page, Listening audio can be moved and sped up. exam: white page, audio at normal speed, cannot be moved'
 
     Answer:
       type: object
