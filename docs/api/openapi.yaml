@@ -392,6 +392,77 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /tests/import:
+    post:
+      operationId: importTest
+      tags: [Tests]
+      summary: Create a draft test from a PDF or Word file, read by Gemini
+      description: |
+        Google accounts only (guests get 403 `GUEST_NOT_ALLOWED`), at most 10 files per user a day.
+        Gemini (free tier) finds the passages or transcripts, the question groups and types, and the answers
+        and evidence when the file has an answer key; it never answers the questions itself.
+        The result is saved as a draft for the teacher to check in the editor. The file is not stored.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, skill]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF (scanned pages work too) or Word .docx, at most 10 MB
+                skill: { $ref: '#/components/schemas/Skill' }
+                title:
+                  type: string
+                  description: Optional; otherwise the title in the file, or the file name
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  test: { $ref: '#/components/schemas/Test' }
+                  summary:
+                    type: object
+                    description: What the teacher still has to check
+                    properties:
+                      questionCount: { type: integer }
+                      sectionCount: { type: integer }
+                      withoutAnswer: { type: integer, description: Questions with no answer (the file had no answer key) }
+                      withoutEvidence: { type: integer, description: Answered questions whose evidence was not found in the text }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Guest account (`GUEST_NOT_ALLOWED`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: File too large (`FILE_TOO_LARGE`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: No text or no question found in the file (`IMPORT_EMPTY`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: More than 10 files today (`TOO_MANY_IMPORTS`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '502':
+          description: Gemini failed, free quota used up or no API key on the server (`AI_IMPORT_FAILED`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /attempts:
     get:
       operationId: listMyAttempts

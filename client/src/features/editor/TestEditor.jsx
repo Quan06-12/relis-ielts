@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getTest, saveTest, changeTestStatus } from '../../api/testEditor.js'
 import { getErrorMessage } from '../../api/errorMessages.js'
 import * as edit from './editorState.js'
 import FileUploadButton from './FileUploadButton.jsx'
 import PassagePane from './PassagePane.jsx'
 import SectionEditor from './SectionEditor.jsx'
+import { importSummaryText } from './importSummary.js'
 
 // The test editor (wireframe): a top bar (name, status, save, publish), a settings row,
 // then the passage on the left and its questions on the right. Everything is saved together with one PUT.
@@ -16,6 +17,14 @@ export default function TestEditor({ testId }) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [message, setMessage] = useState(null) // { type: 'error' | 'info', text }
+  // Right after "Từ file đề": what the AI found and what the teacher still has to check
+  const location = useLocation()
+  const [importSummary, setImportSummary] = useState(location.state?.importSummary ?? null)
+
+  // Forget the summary in the browser history, so a reload does not show it again
+  useEffect(() => {
+    if (location.state?.importSummary) window.history.replaceState({}, '')
+  }, [location.state])
 
   useEffect(() => {
     getTest(testId)
@@ -200,6 +209,13 @@ export default function TestEditor({ testId }) {
         )}
       </div>
 
+      {importSummary && (
+        <div className="import-banner" role="status">
+          <p>{importSummaryText(importSummary)}</p>
+          <button type="button" className="link-button" onClick={() => setImportSummary(null)}>Đã hiểu</button>
+        </div>
+      )}
+
       <div className="editor-body">
         <PassagePane
           test={test}
@@ -224,3 +240,4 @@ export default function TestEditor({ testId }) {
     </div>
   )
 }
+

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { createTest } from '../../api/testEditor.js'
+import { createTest, importTestFile } from '../../api/testEditor.js'
 import { getErrorMessage } from '../../api/errorMessages.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
 
@@ -11,9 +11,15 @@ const ICONS = {
   full: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   single: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',
   shield: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6zM9 12l2 2 4-4',
+  type: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  file: 'M14 3H6v18h12V7zM14 3v4h4M12 17v-6M9 14l3-3 3 3',
 }
 
+const FILE_TYPES = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const FILE_MAX_MB = 10
+
 // Step 1 of creating a test: name, skill and kind (US11). Then the editor opens.
+// Or "Từ file đề": upload a PDF or Word file, Gemini finds the passages and questions, and the draft opens.
 export default function NewTestForm() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
@@ -26,13 +32,39 @@ export default function NewTestForm() {
   const [place, setPlace] = useState(searchParams.get('system') === '1' ? 'system' : 'mine')
   const [error, setError] = useState('')
   const [isCreating, setIsCreating] = useState(false)
+  const [method, setMethod] = useState('manual') // 'manual' | 'file'
+  const [file, setFile] = useState(null)
+  const fromFile = method === 'file'
 
   const sectionWord = skill === 'reading' ? 'passage' : 'part'
   const fullSize = skill === 'reading' ? 3 : 4
 
+  function chooseFile(event) {
+    const chosen = event.target.files[0] ?? null
+    setError('')
+    if (chosen && chosen.size > FILE_MAX_MB * 1024 * 1024) {
+      setError(`File quá lớn, tối đa ${FILE_MAX_MB} MB.`)
+      setFile(null)
+      return
+    }
+    setFile(chosen)
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    if (fromFile) {
+      if (!file) return setError('Hãy chọn file PDF hoặc Word.')
+      setIsCreating(true)
+      try {
+        const { test, summary } = await importTestFile({ file, skill, title })
+        navigate(`/tests/${test.id}/edit`, { replace: true, state: { importSummary: summary } })
+      } catch (importError) {
+        setError(getErrorMessage(importError))
+        setIsCreating(false)
+      }
+      return
+    }
     setIsCreating(true)
     try {
       const test = await createTest({ title, skill, kind, system: user?.isAdmin === true && place === 'system' })
@@ -46,11 +78,37 @@ export default function NewTestForm() {
   return (
     <main className="page">
       <form className="new-test-form" onSubmit={handleSubmit}>
-        <h1>{user?.isAdmin && place === 'system' ? 'Tạo đề cho Kho đề Relis' : 'Tạo đề mới'}</h1>
+        <h1>{user?.isAdmin && place === 'system' && !fromFile ? 'Tạo đề cho Kho đề Relis' : 'Tạo đề mới'}</h1>
+
+        <ChoiceTiles
+          legend="Cách tạo"
+          value={method}
+          onChange={(value) => {
+            setMethod(value)
+            setError('')
+          }}
+          options={[
+            { value: 'manual', title: 'Nhập tay', text: 'Dán passage và soạn từng câu hỏi', icon: ICONS.type },
+            {
+              value: 'file',
+              title: 'Từ file đề (PDF, Word)',
+              text: user?.isGuest ? 'Cần đăng nhập Google để dùng' : 'AI tách passage, câu hỏi và đáp án giúp bạn',
+              icon: ICONS.file,
+              disabled: user?.isGuest === true,
+            },
+          ]}
+        />
 
         <label className="editor-field">
-          Tên đề
-          <input type="text" required maxLength={120} placeholder="Ví dụ: Cambridge 18 – Test 1" value={title} onChange={(event) => setTitle(event.target.value)} />
+          Tên đề {fromFile && <small>(để trống thì lấy tên trong file)</small>}
+          <input
+            type="text"
+            required={!fromFile}
+            maxLength={120}
+            placeholder="Ví dụ: Cambridge 18 – Test 1"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
         </label>
 
         <ChoiceTiles
@@ -63,6 +121,31 @@ export default function NewTestForm() {
           ]}
         />
 
+        {fromFile ? (
+          <div className="editor-field import-file">
+            File đề
+            <label className={file ? 'import-drop chosen' : 'import-drop'}>
+              <input type="file" accept={FILE_TYPES} onChange={chooseFile} disabled={isCreating} />
+              <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={ICONS.file} />
+              </svg>
+              {file ? (
+                <span>
+                  <strong>{file.name}</strong> · {(file.size / 1024 / 1024).toFixed(1)} MB · bấm để đổi file
+                </span>
+              ) : (
+                <span>
+                  <strong>Chọn file PDF hoặc Word (.docx)</strong> · tối đa {FILE_MAX_MB} MB, PDF scan cũng được
+                </span>
+              )}
+            </label>
+            <ul className="import-notes">
+              <li>AI tự nhận passage{skill === 'listening' ? ' (transcript)' : ''}, dạng câu hỏi và đáp án nếu file có phần đáp án. AI không tự giải đề: câu không có đáp án trong file sẽ để trống.</li>
+              <li>Đề được lưu thành bản nháp. Hãy kiểm tra lại từng câu trước khi xuất bản. Ảnh trong file (bản đồ, sơ đồ) và audio bạn tự tải lên sau.</li>
+              <li>File được gửi tới Google Gemini (bản miễn phí) để đọc. Google có thể dùng nội dung này để cải thiện dịch vụ, nên đừng tải lên tài liệu riêng tư. Mỗi ngày nhập tối đa 10 file.</li>
+            </ul>
+          </div>
+        ) : (
         <ChoiceTiles
           legend="Loại đề"
           value={kind}
@@ -72,8 +155,9 @@ export default function NewTestForm() {
             { value: 'single', title: 'Bài lẻ', text: `1 ${sectionWord}, luyện nhanh một phần`, icon: ICONS.single },
           ]}
         />
+        )}
 
-        {user?.isAdmin && (
+        {user?.isAdmin && !fromFile && (
           <ChoiceTiles
             legend="Lưu vào"
             value={place}
@@ -88,7 +172,7 @@ export default function NewTestForm() {
         {error && <p className="editor-error" role="alert">{error}</p>}
 
         <button type="submit" className="editor-button primary" disabled={isCreating}>
-          {isCreating ? 'Đang tạo…' : 'Tạo và soạn đề'}
+          {fromFile ? (isCreating ? 'AI đang đọc đề… thường mất 20–60 giây' : 'Đọc file và tạo đề') : isCreating ? 'Đang tạo…' : 'Tạo và soạn đề'}
         </button>
       </form>
     </main>
@@ -103,8 +187,8 @@ function ChoiceTiles({ legend, value, onChange, options }) {
       <legend>{legend}</legend>
       <div className="choice-tiles-grid">
         {options.map((option) => (
-          <label key={option.value} className={`choice-tile ${option.tone ?? ''} ${value === option.value ? 'selected' : ''}`}>
-            <input type="radio" name={legend} checked={value === option.value} onChange={() => onChange(option.value)} />
+          <label key={option.value} className={`choice-tile ${option.tone ?? ''} ${value === option.value ? 'selected' : ''} ${option.disabled ? 'disabled' : ''}`}>
+            <input type="radio" name={legend} checked={value === option.value} disabled={option.disabled} onChange={() => onChange(option.value)} />
             <span className="choice-tile-icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={option.icon} />

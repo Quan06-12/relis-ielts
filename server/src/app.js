@@ -14,6 +14,8 @@ import { createUploadRoutes } from './routes/uploads.routes.js'
 import { createCloudinaryStorage } from './services/fileStorage.js'
 import { createFeedbackRoutes } from './routes/feedback.routes.js'
 import { createGeminiFeedback } from './services/aiFeedback.js'
+import { createGeminiImporter } from './services/aiImport.js'
+import { createImportRoutes } from './routes/import.routes.js'
 import { notFoundRoute } from './middleware/notFoundRoute.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
@@ -24,6 +26,8 @@ export function createApp({
   verifyGoogleCredential = createGoogleVerifier(process.env.GOOGLE_CLIENT_ID),
   saveFile = createCloudinaryStorage(),
   generateFeedback = createGeminiFeedback(),
+  readTestFile = createGeminiImporter(),
+  importsPerDay = 10,
 } = {}) {
   const app = express()
   // Render sits in front of the app as a proxy; trust it so request.ip is the visitor's address
@@ -36,6 +40,8 @@ export function createApp({
   app.use('/api/health', healthRoutes)
   app.use('/api/docs', docsRoutes)
   app.use('/api/auth', createAuthRoutes({ verifyGoogleCredential }))
+  // Before /api/tests so "import" is not read as a test id
+  app.use('/api/tests/import', createImportRoutes({ readTestFile, perDay: importsPerDay }))
   app.use('/api/tests', testsRoutes)
   app.use('/api/uploads', createUploadRoutes({ saveFile }))
   app.use('/api/attempts', createFeedbackRoutes({ generateFeedback }))
