@@ -8,6 +8,17 @@ export async function createTest({ title, skill, kind, system = false }) {
   return response.data.test
 }
 
+// POST /tests/import — Gemini reads a PDF or Word file and creates a draft; returns { test, summary }
+// No time limit on the request: reading a full test can take a minute.
+export async function importTestFile({ file, skill, title = '' }) {
+  const form = new FormData()
+  form.append('skill', skill)
+  if (title.trim() !== '') form.append('title', title.trim())
+  form.append('file', file)
+  const response = await http.post('/tests/import', form)
+  return response.data
+}
+
 // GET /tests/:id — full test with answers
 export async function getTest(testId) {
   const response = await http.get(`/tests/${testId}`)

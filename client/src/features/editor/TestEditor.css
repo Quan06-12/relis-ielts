@@ -767,3 +767,92 @@ fieldset.editor-field {
     flex-basis: calc(100% - 38px);
   }
 }
+
+/* ---- New test from a file (PDF, Word) ---- */
+.choice-tile.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.choice-tile.disabled:hover {
+  border-color: var(--border);
+}
+
+.import-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1.5px dashed var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.import-drop svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.import-drop strong {
+  color: var(--text);
+}
+
+.import-drop:hover,
+.import-drop.chosen {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.import-drop:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The file input covers the box so a click anywhere (or a dropped file) reaches it */
+.import-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.import-notes {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.import-notes li + li {
+  margin-top: 4px;
+}
+
+/* After an import: what the teacher still has to check */
+.import-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: #fffbea;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.import-banner p {
+  margin: 0;
+  flex: 1;
+}
+
+.import-banner .link-button {
+  flex: none;
+}

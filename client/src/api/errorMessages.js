@@ -5,7 +5,7 @@ const messages = {
   UNAUTHENTICATED: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.',
   INVALID_GOOGLE_TOKEN: 'Google không xác nhận được tài khoản, vui lòng thử lại.',
   ADMIN_ONLY: 'Chỉ quản trị viên mới làm được việc này.',
-  GUEST_NOT_ALLOWED: 'Tài khoản khách không tạo hoặc tham gia lớp được. Hãy đăng nhập bằng Google.',
+  GUEST_NOT_ALLOWED: 'Tài khoản khách không dùng được tính năng này (lớp học, nhập đề từ file). Hãy đăng nhập bằng Google.',
   TOO_MANY_GUESTS: 'Đã tạo quá nhiều tài khoản khách từ mạng này. Vui lòng thử lại sau.',
   ATTEMPT_IN_CLASS: 'Bài làm cho lớp không xoá được, vì giáo viên cần nó trong bảng điểm.',
   NOT_FOUND: 'Không tìm thấy nội dung này.',
@@ -18,6 +18,9 @@ const messages = {
   ATTEMPT_NOT_SUBMITTED: 'Bài này chưa nộp nên chưa xem lại được.',
   INTERNAL_ERROR: 'Máy chủ gặp lỗi, vui lòng thử lại sau.',
   AI_FEEDBACK_FAILED: 'Chưa lấy được nhận xét AI, thử lại sau ít phút.',
+  AI_IMPORT_FAILED: 'AI chưa đọc được file đề (có thể đã hết lượt miễn phí). Thử lại sau ít phút, hoặc nhập tay.',
+  IMPORT_EMPTY: 'Không tìm thấy câu hỏi nào trong file. Kiểm tra lại file, hoặc nhập tay.',
+  TOO_MANY_IMPORTS: 'Hôm nay bạn đã nhập đủ 10 file. Hãy thử lại vào ngày mai, hoặc nhập tay.',
   DATABASE_UNAVAILABLE: 'Máy chủ đang bận, vui lòng thử lại sau.',
 }
 
