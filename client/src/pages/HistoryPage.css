@@ -98,6 +98,7 @@
   border-radius: 8px;
   background: var(--white);
   font: inherit;
+  font-size: 14px; /* same size as the tabs beside it */
 }
 
 .history-search {
@@ -109,6 +110,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   font: inherit;
+  font-size: 14px;
 }
 
 .history-group {

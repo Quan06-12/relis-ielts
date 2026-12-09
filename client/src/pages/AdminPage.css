@@ -3,7 +3,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  align-items: flex-end;
+  /* Buttons level with the title, as on the other pages (Lớp học, Từ vựng) */
+  align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 20px;
 }
@@ -177,6 +178,10 @@
 
 .skill-chip {
   display: inline-block;
+  /* One width for Reading and Listening, so "Full" / "Bài lẻ" after it line up */
+  min-width: 6.4em;
+  margin-right: 6px;
+  text-align: center;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--primary-soft);
