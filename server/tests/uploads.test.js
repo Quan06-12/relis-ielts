@@ -38,12 +38,12 @@ test('US12: a PDF is not accepted as a cover image', async () => {
   assert.equal(response.body.error.code, 'VALIDATION_ERROR')
 })
 
-test('US12: an image above 2 MB returns 413 FILE_TOO_LARGE', async () => {
+test('US12: an image above 5 MB returns 413 FILE_TOO_LARGE', async () => {
   const response = await request(app)
     .post('/api/uploads')
     .set('Authorization', authHeader)
     .field('kind', 'image')
-    .attach('file', Buffer.alloc(3 * 1024 * 1024), { filename: 'big.png', contentType: 'image/png' })
+    .attach('file', Buffer.alloc(6 * 1024 * 1024), { filename: 'big.png', contentType: 'image/png' })
 
   assert.equal(response.status, 413)
   assert.equal(response.body.error.code, 'FILE_TOO_LARGE')

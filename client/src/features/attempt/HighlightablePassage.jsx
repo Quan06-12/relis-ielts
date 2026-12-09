@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { addRange, removeRange, overlapsAny, rangeAt, paintLayers, paragraphsOf } from './highlights.js'
+import TestImage from '../../components/TestImage.jsx'
+import { countParagraphs, imagesAfter } from '../../components/passageImages.js'
 import './HighlightablePassage.css'
 
 // Icons drawn as SVG paths (24×24, stroke), like the toolbar of the computer-based IELTS
@@ -22,7 +24,7 @@ function Icon({ name }) {
 // (and "Clear" when the selection touches a highlight). Clicking a highlight offers "Clear";
 // clicking noted words shows the note, which can be edited or deleted.
 // Every piece of text carries data-start (its position in the passage), so a selection maps back to positions.
-export default function HighlightablePassage({ title, passage, ranges, notes, onChange, onNotesChange }) {
+export default function HighlightablePassage({ title, passage, images = [], ranges, notes, onChange, onNotesChange }) {
   const article = useRef(null)
   const popupRef = useRef(null)
   const [menu, setMenu] = useState(null) // { x, y, below, range, canAdd, canRemove }
@@ -112,12 +114,21 @@ export default function HighlightablePassage({ title, passage, ranges, notes, on
     setNoteBox(null)
   }
 
+  const paragraphTotal = countParagraphs(passage)
+  let paragraphsSeen = 0
+
   return (
     <article ref={article} className="attempt-passage" onPointerUp={handleSelectionEnd} onKeyUp={handleSelectionEnd}>
       <h2>{title}</h2>
       <p className="highlight-hint">Bôi đen chữ trong bài để ghi chú hoặc highlight</p>
-      {paragraphsOf(passage).map((paragraph) => (
-        <p key={paragraph.offset}>
+      {imagesAfter(images, 0, paragraphTotal).map((image, index) => <TestImage key={`top-${index}`} url={image.url} />)}
+      {paragraphsOf(passage).map((paragraph) => {
+        // Pictures go after non-empty paragraphs (the same count the editor uses)
+        if (paragraph.text.trim() !== '') paragraphsSeen += 1
+        const after = paragraph.text.trim() !== '' ? imagesAfter(images, paragraphsSeen, paragraphTotal) : []
+        return (
+        <Fragment key={paragraph.offset}>
+        <p>
           {paintLayers(paragraph.text, paragraph.offset, ranges, notes).map((piece) => {
             if (piece.note >= 0) {
               return (
@@ -139,7 +150,10 @@ export default function HighlightablePassage({ title, passage, ranges, notes, on
             )
           })}
         </p>
-      ))}
+        {after.map((image, index) => <TestImage key={index} url={image.url} />)}
+        </Fragment>
+        )
+      })}
 
       {menu && (
         <div

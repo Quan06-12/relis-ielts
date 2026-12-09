@@ -1,6 +1,7 @@
 import { isTextType, hasFixedOptions } from './editorState.js'
 import { evidenceSnippet, isEvidenceOutOfRange } from './evidence.js'
 import { answerSummary, shortPrompt } from './passageView.js'
+import ImageField from './ImageField.jsx'
 
 // One question (US16, US17, US18). Closed: a one-line row with its answer and evidence.
 // Open: prompt, options and correct answer(s), evidence (attached from the passage on the left)
@@ -44,6 +45,7 @@ export default function QuestionEditor({ type, question, number, isOpen, onToggl
         <span className="question-row-prompt">{shortPrompt(question.prompt)}</span>
         {answer ? <span className="row-chip answer">Đáp án: {answer}</span> : <span className="row-chip missing">Chưa có đáp án</span>}
         {question.evidence && <span className={brokenEvidence ? 'row-chip missing' : 'row-chip evidence'}>▮ Bằng chứng</span>}
+        {question.imageUrl && <span className="row-chip">Có ảnh</span>}
       </button>
 
       {isOpen && (
@@ -52,6 +54,13 @@ export default function QuestionEditor({ type, question, number, isOpen, onToggl
             Nội dung câu hỏi
             <textarea rows={2} value={question.prompt} onChange={(event) => onChange({ prompt: event.target.value })} autoFocus={question.prompt === ''} />
           </label>
+
+          <ImageField
+            label="Ảnh của câu hỏi"
+            hint="(không bắt buộc)"
+            url={question.imageUrl ?? null}
+            onChange={(imageUrl) => onChange({ imageUrl })}
+          />
 
           {isTextType(type) ? (
             <label className="editor-field">
