@@ -16,6 +16,8 @@ import { createFeedbackRoutes } from './routes/feedback.routes.js'
 import { createGeminiFeedback } from './services/aiFeedback.js'
 import { createGeminiImporter } from './services/aiImport.js'
 import { createImportRoutes } from './routes/import.routes.js'
+import { createGeminiWordHelper } from './services/aiWord.js'
+import { createVocabAiRoutes } from './routes/vocabAi.routes.js'
 import { notFoundRoute } from './middleware/notFoundRoute.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
@@ -28,6 +30,8 @@ export function createApp({
   generateFeedback = createGeminiFeedback(),
   readTestFile = createGeminiImporter(),
   importsPerDay = 10,
+  describeWord = createGeminiWordHelper(),
+  aiWordsPerDay = 60,
 } = {}) {
   const app = express()
   // Render sits in front of the app as a proxy; trust it so request.ip is the visitor's address
@@ -48,6 +52,8 @@ export function createApp({
   app.use('/api/attempts', attemptsRoutes)
   app.use('/api/classes', classesRoutes)
   app.use('/api/users', usersRoutes)
+  // Before /api/vocab-sets so "ai-suggest" is not read as a set id
+  app.use('/api/vocab-sets/ai-suggest', createVocabAiRoutes({ describeWord, perDay: aiWordsPerDay }))
   app.use('/api/vocab-sets', vocabRoutes)
   app.use('/api/admin', adminRoutes)
 

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getSet, updateSet, deleteSet, addWord, updateWord, deleteWord } from '../api/vocab.js'
 import { getErrorMessage } from '../api/errorMessages.js'
-import { WORD_TYPES, typeInfo, filterWords, wordForm } from '../features/vocab/vocabDisplay.js'
+import { typeInfo, typeClass, levelClass, hasVerbForms, filterWords, wordForm } from '../features/vocab/vocabDisplay.js'
+import WordFields from '../features/vocab/WordFields.jsx'
+import SpeakButton from '../features/vocab/SpeakButton.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
 import Flashcards from '../features/vocab/Flashcards.jsx'
 import { useConfirm, useToast } from '../components/FeedbackProvider.jsx'
@@ -124,6 +126,8 @@ export default function VocabSetPage() {
             <thead>
               <tr>
                 <th>Từ vựng</th>
+                <th>Loại từ</th>
+                <th>Trình độ</th>
                 <th>Nghĩa</th>
                 <th>Ghi chú</th>
               </tr>
@@ -138,15 +142,18 @@ export default function VocabSetPage() {
                   onKeyDown={(event) => event.key === 'Enter' && setPanel({ mode: 'view', word })}
                 >
                   <td>
-                    <strong>{word.term}</strong> <span className="type-tag">{typeInfo(word.type).short}</span>
+                    <strong>{word.term}</strong>
+                    {word.phonetic && <span className="word-phonetic block">{word.phonetic}</span>}
                   </td>
+                  <td><span className={typeClass(word.type)} title={typeInfo(word.type).label}>{typeInfo(word.type).short}</span></td>
+                  <td>{word.level ? <span className={levelClass(word.level)}>{word.level}</span> : <span className="vocab-note">—</span>}</td>
                   <td>{word.meaning}</td>
                   <td className="vocab-note">{word.note || '—'}</td>
                 </tr>
               ))}
               {words.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="vocab-note">Không có từ nào khớp &quot;{search}&quot;.</td>
+                  <td colSpan={5} className="vocab-note">Không có từ nào khớp &quot;{search}&quot;.</td>
                 </tr>
               )}
             </tbody>
@@ -173,7 +180,7 @@ export default function VocabSetPage() {
 function WordDetail({ word, onClose, onEdit, onDelete }) {
   const blocks = [
     ['Ghi chú', word.note],
-    ['Công thức động từ', word.type === 'v' ? word.verbForms : ''],
+    ['Công thức động từ', hasVerbForms(word.type) ? word.verbForms : ''],
     ['Collocation', word.collocations],
     ['Câu ví dụ', word.example],
   ].filter(([, value]) => value)
@@ -187,7 +194,12 @@ function WordDetail({ word, onClose, onEdit, onDelete }) {
       <div className="drawer-body">
         <div className="word-title">
           <h3>{word.term}</h3>
-          <span className="type-chip">{typeInfo(word.type).label}</span>
+          <SpeakButton text={word.term} />
+        </div>
+        <div className="word-badges">
+          <span className={typeClass(word.type)}>{typeInfo(word.type).label}</span>
+          {word.level && <span className={levelClass(word.level)}>{word.level}</span>}
+          {word.phonetic && <span className="word-phonetic">{word.phonetic}</span>}
         </div>
         <p className="word-meaning">{word.meaning}</p>
         {blocks.map(([label, value]) => (
@@ -205,12 +217,11 @@ function WordDetail({ word, onClose, onEdit, onDelete }) {
   )
 }
 
-// US48: type, term and meaning (required), note, verb forms (verbs only), collocations, example
+// US48: term and meaning (required), type, level, phonetic, verb forms, collocations, example, note
 function WordForm({ setId, word, onClose, onSaved }) {
   const [form, setForm] = useState(wordForm(word))
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
-  const change = (name) => (event) => setForm((current) => ({ ...current, [name]: event.target.value }))
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -232,40 +243,7 @@ function WordForm({ setId, word, onClose, onSaved }) {
         <h2 id="drawer-title">{word ? `Sửa "${word.term}"` : 'Thêm từ'}</h2>
       </div>
       <div className="drawer-body class-form">
-        <label>
-          Loại từ
-          <select value={form.type} onChange={change('type')}>
-            {WORD_TYPES.map((type) => (
-              <option key={type.value} value={type.value}>{type.label}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Từ vựng *
-          <input value={form.term} onChange={change('term')} maxLength={80} required autoFocus />
-        </label>
-        <label>
-          Nghĩa *
-          <input value={form.meaning} onChange={change('meaning')} maxLength={200} required />
-        </label>
-        {form.type === 'v' && (
-          <label>
-            Công thức động từ
-            <input value={form.verbForms} onChange={change('verbForms')} placeholder="Ví dụ: go – went – gone" />
-          </label>
-        )}
-        <label>
-          Ghi chú
-          <textarea rows={2} value={form.note} onChange={change('note')} />
-        </label>
-        <label>
-          Collocation
-          <input value={form.collocations} onChange={change('collocations')} placeholder="Ví dụ: sustainable development" />
-        </label>
-        <label>
-          Câu ví dụ
-          <textarea rows={2} value={form.example} onChange={change('example')} />
-        </label>
+        <WordFields form={form} onChange={setForm} />
         {error && <p className="form-error" role="alert">{error}</p>}
       </div>
       <div className="drawer-footer">

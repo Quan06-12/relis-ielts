@@ -1,5 +1,5 @@
 // Checking and shaping vocabulary sets and words (US47, US48). Pure, unit tested.
-import { VOCAB_COLORS, WORD_TYPES } from '../models/VocabSet.js'
+import { VOCAB_COLORS, WORD_TYPES, WORD_LEVELS } from '../models/VocabSet.js'
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '')
 
@@ -23,15 +23,21 @@ export function readSetFields(body = {}, { partial = false } = {}) {
   return { fields, errors }
 }
 
+// Verbs and phrasal verbs keep their forms ("give up – gave up – given up")
+export const hasVerbForms = (type) => type === 'v' || type === 'phrv'
+
 // Fields of a word from a request body. Term and meaning are required; verb forms only stay for verbs.
 export function readWordFields(body = {}) {
   const type = WORD_TYPES.includes(body.type) ? body.type : 'other'
+  const level = text(body.level).toUpperCase()
   const fields = {
     type,
     term: text(body.term),
     meaning: text(body.meaning),
+    phonetic: text(body.phonetic).slice(0, 80),
+    level: WORD_LEVELS.includes(level) ? level : '',
     note: text(body.note),
-    verbForms: type === 'v' ? text(body.verbForms) : '',
+    verbForms: hasVerbForms(type) ? text(body.verbForms) : '',
     collocations: text(body.collocations),
     example: text(body.example),
   }
@@ -53,6 +59,8 @@ export function toWordView(word) {
     type: word.type,
     term: word.term,
     meaning: word.meaning,
+    phonetic: word.phonetic ?? '',
+    level: word.level ?? '',
     note: word.note,
     verbForms: word.verbForms,
     collocations: word.collocations,

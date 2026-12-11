@@ -286,7 +286,9 @@
 
 /* "Thêm vào từ vựng" from the passage */
 .add-word-dialog {
-  width: min(520px, 100%);
+  width: min(640px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
 }
 
 .add-word-row {
@@ -377,6 +379,11 @@
   perspective: 1200px;
 }
 
+.flashcard {
+  --tone: #475569;
+  --tint: #eef0f4;
+}
+
 .flashcard-face {
   position: absolute;
   inset: 0;
@@ -395,8 +402,15 @@
   transition: transform 0.45s;
 }
 
+.flashcard-face.front {
+  /* A band in the colour of the word type across the top of the card */
+  border-top: 10px solid var(--tone);
+  background: linear-gradient(180deg, var(--tint) 0%, var(--white) 55%);
+}
+
 .flashcard-face.back {
-  background: #fffbea;
+  border-top: 10px solid var(--tone);
+  background: var(--white);
   transform: rotateY(180deg);
 }
 
@@ -487,5 +501,195 @@
 @media (prefers-reduced-motion: reduce) {
   .flashcard-face {
     transition: none;
+  }
+}
+
+/* ---- Word types: one colour per family, the phrase in a lighter shade ---- */
+.word-type {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* In the table, type badges share one width so the column reads as a neat stack */
+.vocab-table .word-type {
+  min-width: 5.4em;
+  text-align: center;
+}
+
+.word-phonetic.block {
+  display: block;
+  margin: 2px 0 0;
+}
+
+.word-type.noun.word { background: #1d4ed8; color: #fff; }
+.word-type.noun.phrase { background: #dbeafe; color: #1e40af; }
+.word-type.verb.word { background: #15803d; color: #fff; }
+.word-type.verb.phrase { background: #dcfce7; color: #166534; }
+.word-type.adj.word { background: #7c3aed; color: #fff; }
+.word-type.adj.phrase { background: #ede9fe; color: #5b21b6; }
+.word-type.adv.word { background: #c2410c; color: #fff; }
+.word-type.adv.phrase { background: #ffedd5; color: #9a3412; }
+.word-type.idiom { background: #fce7f3; color: #9d174d; }
+.word-type.other { background: #e2e8f0; color: #475569; }
+
+/* The flashcard takes the colour of its word type */
+.flashcard.noun { --tone: #1d4ed8; --tint: #eef4ff; }
+.flashcard.noun.phrase { --tone: #93b4f5; }
+.flashcard.verb { --tone: #15803d; --tint: #ecfbf1; }
+.flashcard.verb.phrase { --tone: #86d6a0; }
+.flashcard.adj { --tone: #7c3aed; --tint: #f4f0ff; }
+.flashcard.adj.phrase { --tone: #bba4f5; }
+.flashcard.adv { --tone: #c2410c; --tint: #fff4ea; }
+.flashcard.adv.phrase { --tone: #f5b47f; }
+.flashcard.idiom { --tone: #db2777; --tint: #fdf0f6; }
+
+/* CEFR level: A green, B amber, C red */
+.level-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.level-badge.band-a { background: #e9f7ec; color: #1e6b2a; }
+.level-badge.band-b { background: #fff6dc; color: #8a5a00; }
+.level-badge.band-c { background: #fdecec; color: #a11d1d; }
+
+.word-phonetic {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-family: 'Charis SIL', 'Doulos SIL', 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.word-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 10px;
+}
+
+.word-badges .word-phonetic {
+  margin-left: 0;
+  font-size: 15px;
+}
+
+.speak-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.speak-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.flashcard-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.flashcard-sound {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.flashcard-sound .word-phonetic {
+  margin: 0;
+  font-size: 18px;
+}
+
+.flashcard-line {
+  max-width: 440px;
+  color: #3d4366;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- Word fields (add-word dialog and the word panel) ---- */
+.word-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.word-fields label {
+  display: grid;
+  gap: 6px;
+}
+
+/* Label text and its coloured badge on one line, the same height in every column */
+.word-fields .field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.word-fields input,
+.word-fields select,
+.word-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: var(--white);
+}
+
+.word-fields-term {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.word-fields-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ai-fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #283593, #6b50e3);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-fill:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .word-fields-row {
+    grid-template-columns: 1fr;
   }
 }
