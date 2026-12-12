@@ -504,39 +504,26 @@
   }
 }
 
-/* ---- Word types: one colour per family, the phrase in a lighter shade ---- */
+/* ---- Word types: coloured text, one colour per family; the phrase in a lighter shade ---- */
 .word-type {
   display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
   vertical-align: middle;
 }
 
-/* In the table, type badges share one width so the column reads as a neat stack */
-.vocab-table .word-type {
-  min-width: 5.4em;
-  text-align: center;
-}
-
-.word-phonetic.block {
-  display: block;
-  margin: 2px 0 0;
-}
-
-.word-type.noun.word { background: #1d4ed8; color: #fff; }
-.word-type.noun.phrase { background: #dbeafe; color: #1e40af; }
-.word-type.verb.word { background: #15803d; color: #fff; }
-.word-type.verb.phrase { background: #dcfce7; color: #166534; }
-.word-type.adj.word { background: #7c3aed; color: #fff; }
-.word-type.adj.phrase { background: #ede9fe; color: #5b21b6; }
-.word-type.adv.word { background: #c2410c; color: #fff; }
-.word-type.adv.phrase { background: #ffedd5; color: #9a3412; }
-.word-type.idiom { background: #fce7f3; color: #9d174d; }
-.word-type.other { background: #e2e8f0; color: #475569; }
+.word-type.noun.word { color: #1e40af; }
+.word-type.noun.phrase { color: #4f8ef7; }
+.word-type.verb.word { color: #166534; }
+.word-type.verb.phrase { color: #2fa65a; }
+.word-type.adj.word { color: #5b21b6; }
+.word-type.adj.phrase { color: #9171f0; }
+.word-type.adv.word { color: #9a3412; }
+.word-type.adv.phrase { color: #e07a35; }
+.word-type.idiom { color: #be185d; }
+.word-type.other { color: #64748b; }
 
 /* The flashcard takes the colour of its word type */
 .flashcard.noun { --tone: #1d4ed8; --tint: #eef4ff; }
@@ -549,21 +536,18 @@
 .flashcard.adv.phrase { --tone: #f5b47f; }
 .flashcard.idiom { --tone: #db2777; --tint: #fdf0f6; }
 
-/* CEFR level: A green, B amber, C red */
+/* CEFR level: coloured text, A green, B amber, C red */
 .level-badge {
   display: inline-block;
-  padding: 1px 7px;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.02em;
   vertical-align: middle;
 }
 
-.level-badge.band-a { background: #e9f7ec; color: #1e6b2a; }
-.level-badge.band-b { background: #fff6dc; color: #8a5a00; }
-.level-badge.band-c { background: #fdecec; color: #a11d1d; }
+.level-badge.band-a { color: #1e7a32; }
+.level-badge.band-b { color: #b07000; }
+.level-badge.band-c { color: #b42020; }
 
 .word-phonetic {
   margin-left: 6px;
@@ -692,4 +676,10 @@
   .word-fields-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* Phonetic on its own line under the word in the table */
+.word-phonetic.block {
+  display: block;
+  margin: 2px 0 0;
 }

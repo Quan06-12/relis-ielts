@@ -145,7 +145,7 @@ export default function VocabSetPage() {
                     <strong>{word.term}</strong>
                     {word.phonetic && <span className="word-phonetic block">{word.phonetic}</span>}
                   </td>
-                  <td><span className={typeClass(word.type)} title={typeInfo(word.type).label}>{typeInfo(word.type).short}</span></td>
+                  <td><span className={typeClass(word.type)}>{typeInfo(word.type).label}</span></td>
                   <td>{word.level ? <span className={levelClass(word.level)}>{word.level}</span> : <span className="vocab-note">—</span>}</td>
                   <td>{word.meaning}</td>
                   <td className="vocab-note">{word.note || '—'}</td>
