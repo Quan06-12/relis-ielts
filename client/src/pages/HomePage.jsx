@@ -50,8 +50,11 @@ export default function HomePage() {
   return (
     <main className="page home-page">
       <div className="page-heading">
-        <h1>Chào {user.name}, hôm nay {todayLabel()}</h1>
-        <p className="page-subtitle">Tiếp tục giữ nhịp luyện đề mỗi ngày.</p>
+        <h1>
+          Chào {user.name},
+          <br />
+          {todayLabel()}
+        </h1>
       </div>
       {error && <p className="library-message error">{error}</p>}
 
@@ -81,6 +84,12 @@ export default function HomePage() {
               const goal = goals[card.key]
               return (
                 <div key={card.key} className={`home-card ${card.key}`}>
+                  <span className="help-tip">
+                    <button type="button" aria-label="Cách tính band hiện tại" aria-describedby={`help-${card.key}`}>?</button>
+                    <span role="tooltip" id={`help-${card.key}`}>
+                      “Hiện tại” lấy từ lần làm full đề gần nhất của mỗi kỹ năng; Overall là trung bình Reading và Listening.
+                    </span>
+                  </span>
                   <p className="home-card-label">
                     <span className="home-card-letter">{card.letter}</span> {card.label}
                   </p>
@@ -109,7 +118,6 @@ export default function HomePage() {
               )
             })}
           </div>
-          <p className="home-hint">“Hiện tại” lấy từ lần làm full đề gần nhất của mỗi kỹ năng; Overall là trung bình Reading và Listening.</p>
           <StreakStrip />
         </section>
 

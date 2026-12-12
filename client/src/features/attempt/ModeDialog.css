@@ -35,8 +35,25 @@
   background: #fff6dc;
 }
 
+.mode-unfinished {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .mode-unfinished p {
+  display: grid;
+  gap: 2px;
   margin: 0;
+}
+
+.mode-unfinished small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.mode-unfinished-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .mode-error {

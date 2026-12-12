@@ -34,9 +34,9 @@ export function gapLabel(band, goal) {
 // Band choices for the goal selects: 4.0 … 9.0
 export const BAND_CHOICES = Array.from({ length: 11 }, (_, index) => 4 + index * 0.5)
 
-const WEEKDAYS = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy']
+const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
 
-// "thứ Sáu, 30/10/2026" for the greeting at the top of the home page
+// "Thứ Sáu, 30/10/2026" for the greeting at the top of the home page
 export function todayLabel(now = new Date()) {
   const day = String(now.getDate()).padStart(2, '0')
   const month = String(now.getMonth() + 1).padStart(2, '0')
