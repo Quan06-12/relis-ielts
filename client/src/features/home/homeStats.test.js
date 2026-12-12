@@ -34,7 +34,7 @@ test('band choices go from 4.0 to 9.0 in steps of 0.5', () => {
 })
 
 test('todayLabel: weekday and dd/mm/yyyy', () => {
-  assert.equal(todayLabel(new Date(2026, 9, 30)), 'thứ Sáu, 30/10/2026')
+  assert.equal(todayLabel(new Date(2026, 9, 30)), 'Thứ Sáu, 30/10/2026')
   assert.equal(todayLabel(new Date(2026, 10, 1)), 'Chủ nhật, 01/11/2026')
 })
 
