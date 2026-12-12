@@ -41,3 +41,9 @@ export async function updateWord(setId, wordId, word) {
 export async function deleteWord(setId, wordId) {
   await http.delete(`/vocab-sets/${setId}/words/${wordId}`)
 }
+
+// POST /vocab-sets/ai-suggest — "AI tự điền": suggested type, phonetic, level, meaning… for a word
+export async function suggestWord(term, context = '') {
+  const response = await http.post('/vocab-sets/ai-suggest', { term, context })
+  return response.data.suggestion
+}

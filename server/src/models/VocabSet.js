@@ -2,14 +2,20 @@ import mongoose from 'mongoose'
 
 // Same 5 colours as classes, used when the set has no cover image (US47)
 export const VOCAB_COLORS = ['purple', 'blue', 'green', 'orange', 'pink']
-export const WORD_TYPES = ['n', 'v', 'adj', 'adv', 'phr', 'other']
+// Word types come in pairs, a word and its phrase: noun / noun phrase, verb / phrasal verb,
+// adjective / adjective phrase, adverb / adverb phrase; then idioms and other phrases, and "other".
+export const WORD_TYPES = ['n', 'np', 'v', 'phrv', 'adj', 'adjp', 'adv', 'advp', 'phr', 'other']
+// CEFR level; '' = not set
+export const WORD_LEVELS = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
-// One word of a set (US48). verbForms is only kept for verbs ("go – went – gone").
+// One word of a set (US48). verbForms is only kept for verbs and phrasal verbs ("go – went – gone").
 const wordSchema = new mongoose.Schema(
   {
     type: { type: String, enum: WORD_TYPES, default: 'other' },
     term: { type: String, required: true, trim: true, maxlength: 80 },
     meaning: { type: String, required: true, trim: true, maxlength: 200 },
+    phonetic: { type: String, default: '', trim: true, maxlength: 80 }, // IPA, e.g. /səˈsteɪnəbl/
+    level: { type: String, enum: WORD_LEVELS, default: '' },
     note: { type: String, default: '', trim: true, maxlength: 500 },
     verbForms: { type: String, default: '', trim: true, maxlength: 120 },
     collocations: { type: String, default: '', trim: true, maxlength: 300 },

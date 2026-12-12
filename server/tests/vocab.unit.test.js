@@ -32,3 +32,11 @@ test('toSetSummary previews the first 4 words', () => {
   assert.deepEqual(toSetSummary(set).preview, ['a', 'b', 'c', 'd'])
   assert.equal(toSetSummary(set).wordCount, 5)
 })
+
+test('readWordFields: phrasal verbs keep their forms; phonetic and CEFR level are read', () => {
+  const fields = readWordFields({ type: 'phrv', term: 'give up', meaning: 'từ bỏ', verbForms: 'gave up – given up', phonetic: '/ɡɪv ʌp/', level: 'b1' }).fields
+  assert.equal(fields.verbForms, 'gave up – given up')
+  assert.equal(fields.phonetic, '/ɡɪv ʌp/')
+  assert.equal(fields.level, 'B1')
+  assert.equal(readWordFields({ term: 'a', meaning: 'b', level: 'D9' }).fields.level, '')
+})

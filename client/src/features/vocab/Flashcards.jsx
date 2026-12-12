@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { shuffled, roundSummary } from './flashcards.js'
-import { typeInfo } from './vocabDisplay.js'
+import { typeInfo, typeClass, levelClass, hasVerbForms } from './vocabDisplay.js'
+import SpeakButton from './SpeakButton.jsx'
 
-// Flashcard review of a set: the word on the front, meaning and example on the back.
+// Flashcard review of a set. Front: the word with its coloured type, CEFR level and phonetic (and a
+// speaker button); the card takes the colour of the word type. Back: meaning, verb forms,
+// collocations, example and note.
 // Space or a click flips the card; "Chưa nhớ" / "Đã nhớ" (or ← / →) go to the next one.
 // At the end the student can go again with only the words they did not remember.
 export default function Flashcards({ words, setName, onClose }) {
@@ -62,14 +65,30 @@ export default function Flashcards({ words, setName, onClose }) {
 
         {!isDone ? (
           <>
-            <button type="button" className={isFlipped ? 'flashcard flipped' : 'flashcard'} onClick={() => setIsFlipped((flipped) => !flipped)}>
+            <button
+              type="button"
+              className={`flashcard ${typeInfo(card.type).family} ${typeInfo(card.type).isPhrase ? 'phrase' : 'word'}${isFlipped ? ' flipped' : ''}`}
+              onClick={() => setIsFlipped((flipped) => !flipped)}
+            >
               <span className="flashcard-face front">
-                <small>{typeInfo(card.type).label}</small>
+                <span className="flashcard-badges">
+                  <span className={typeClass(card.type)}>{typeInfo(card.type).label}</span>
+                  {card.level && <span className={levelClass(card.level)}>{card.level}</span>}
+                </span>
                 <strong>{card.term}</strong>
+                <span className="flashcard-sound">
+                  {card.phonetic && <span className="word-phonetic">{card.phonetic}</span>}
+                  <SpeakButton text={card.term} />
+                </span>
                 <em>Bấm hoặc nhấn Space để lật</em>
               </span>
               <span className="flashcard-face back">
+                <span className="flashcard-badges">
+                  <span className={typeClass(card.type)}>{card.term}</span>
+                </span>
                 <strong>{card.meaning}</strong>
+                {hasVerbForms(card.type) && card.verbForms && <span className="flashcard-line"><b>Dạng:</b> {card.verbForms}</span>}
+                {card.collocations && <span className="flashcard-line"><b>Collocation:</b> {card.collocations}</span>}
                 {card.example && <q>{card.example}</q>}
                 {card.note && <small>{card.note}</small>}
               </span>
