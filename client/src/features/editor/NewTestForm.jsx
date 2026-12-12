@@ -112,6 +112,7 @@ export default function NewTestForm() {
         </label>
 
         <ChoiceTiles
+          className="half"
           legend="Kỹ năng"
           value={skill}
           onChange={setSkill}
@@ -122,7 +123,7 @@ export default function NewTestForm() {
         />
 
         {fromFile ? (
-          <div className="editor-field import-file">
+          <div className="editor-field import-file half">
             File đề
             <label className={file ? 'import-drop chosen' : 'import-drop'}>
               <input type="file" accept={FILE_TYPES} onChange={chooseFile} disabled={isCreating} />
@@ -147,6 +148,7 @@ export default function NewTestForm() {
           </div>
         ) : (
         <ChoiceTiles
+          className="half"
           legend="Loại đề"
           value={kind}
           onChange={setKind}
@@ -181,9 +183,9 @@ export default function NewTestForm() {
 
 // A group of large selectable cards. Each card is a real radio button (hidden), so the keyboard
 // and screen readers work as with ordinary radios.
-function ChoiceTiles({ legend, value, onChange, options }) {
+function ChoiceTiles({ legend, value, onChange, options, className = '' }) {
   return (
-    <fieldset className="choice-tiles">
+    <fieldset className={`choice-tiles ${className}`.trim()}>
       <legend>{legend}</legend>
       <div className="choice-tiles-grid">
         {options.map((option) => (
