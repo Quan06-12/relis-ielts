@@ -1305,6 +1305,54 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /vocab-sets/ai-suggest:
+    post:
+      operationId: suggestVocabWord
+      tags: [Vocabulary]
+      summary: '"AI tự điền": Gemini suggests the details of a word'
+      description: Free Gemini tier, at most 60 requests per user a day. Nothing is saved; the form is filled and the user decides.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [term]
+              properties:
+                term: { type: string, maxLength: 80 }
+                context: { type: string, maxLength: 500, description: The sentence the word was taken from, for the meaning it has there }
+      responses:
+        '200':
+          description: Suggested fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suggestion:
+                    type: object
+                    properties:
+                      type: { type: string }
+                      level: { type: string }
+                      phonetic: { type: string }
+                      meaning: { type: string }
+                      verbForms: { type: string }
+                      collocations: { type: string }
+                      example: { type: string }
+                      note: { type: string }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429':
+          description: Too many requests today (`TOO_MANY_AI_WORDS`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '502':
+          description: Gemini failed or no API key on the server (`AI_WORD_FAILED`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /vocab-sets:
     get:
       operationId: listMyVocabSets
@@ -2047,11 +2095,16 @@ components:
       type: object
       required: [term, meaning]
       properties:
-        type: { type: string, enum: [n, v, adj, adv, phr, other], description: Anything else becomes "other" }
+        type:
+          type: string
+          enum: [n, np, v, phrv, adj, adjp, adv, advp, phr, other]
+          description: 'noun / noun phrase, verb / phrasal verb, adjective / adjective phrase, adverb / adverb phrase, idiom or other phrase, other. Anything else becomes "other"'
         term: { type: string, maxLength: 80 }
         meaning: { type: string, maxLength: 200 }
+        phonetic: { type: string, maxLength: 80, example: /səˈsteɪnəbl/ }
+        level: { type: string, enum: ['', A1, A2, B1, B2, C1, C2], description: 'CEFR level; "" = not set' }
         note: { type: string }
-        verbForms: { type: string, description: Kept only when type is "v" }
+        verbForms: { type: string, description: Kept only when type is "v" or "phrv" }
         collocations: { type: string }
         example: { type: string }
 

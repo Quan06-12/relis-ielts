@@ -286,7 +286,9 @@
 
 /* "Thêm vào từ vựng" from the passage */
 .add-word-dialog {
-  width: min(520px, 100%);
+  width: min(640px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
 }
 
 .add-word-row {
@@ -377,6 +379,11 @@
   perspective: 1200px;
 }
 
+.flashcard {
+  --tone: #475569;
+  --tint: #eef0f4;
+}
+
 .flashcard-face {
   position: absolute;
   inset: 0;
@@ -395,8 +402,15 @@
   transition: transform 0.45s;
 }
 
+.flashcard-face.front {
+  /* A band in the colour of the word type across the top of the card */
+  border-top: 10px solid var(--tone);
+  background: linear-gradient(180deg, var(--tint) 0%, var(--white) 55%);
+}
+
 .flashcard-face.back {
-  background: #fffbea;
+  border-top: 10px solid var(--tone);
+  background: var(--white);
   transform: rotateY(180deg);
 }
 
@@ -488,4 +502,184 @@
   .flashcard-face {
     transition: none;
   }
+}
+
+/* ---- Word types: coloured text, one colour per family; the phrase in a lighter shade ---- */
+.word-type {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.word-type.noun.word { color: #1e40af; }
+.word-type.noun.phrase { color: #4f8ef7; }
+.word-type.verb.word { color: #166534; }
+.word-type.verb.phrase { color: #2fa65a; }
+.word-type.adj.word { color: #5b21b6; }
+.word-type.adj.phrase { color: #9171f0; }
+.word-type.adv.word { color: #9a3412; }
+.word-type.adv.phrase { color: #e07a35; }
+.word-type.idiom { color: #be185d; }
+.word-type.other { color: #64748b; }
+
+/* The flashcard takes the colour of its word type */
+.flashcard.noun { --tone: #1d4ed8; --tint: #eef4ff; }
+.flashcard.noun.phrase { --tone: #93b4f5; }
+.flashcard.verb { --tone: #15803d; --tint: #ecfbf1; }
+.flashcard.verb.phrase { --tone: #86d6a0; }
+.flashcard.adj { --tone: #7c3aed; --tint: #f4f0ff; }
+.flashcard.adj.phrase { --tone: #bba4f5; }
+.flashcard.adv { --tone: #c2410c; --tint: #fff4ea; }
+.flashcard.adv.phrase { --tone: #f5b47f; }
+.flashcard.idiom { --tone: #db2777; --tint: #fdf0f6; }
+
+/* CEFR level: coloured text, A green, B amber, C red */
+.level-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.level-badge.band-a { color: #1e7a32; }
+.level-badge.band-b { color: #b07000; }
+.level-badge.band-c { color: #b42020; }
+
+.word-phonetic {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-family: 'Charis SIL', 'Doulos SIL', 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.word-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 10px;
+}
+
+.word-badges .word-phonetic {
+  margin-left: 0;
+  font-size: 15px;
+}
+
+.speak-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.speak-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.flashcard-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.flashcard-sound {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.flashcard-sound .word-phonetic {
+  margin: 0;
+  font-size: 18px;
+}
+
+.flashcard-line {
+  max-width: 440px;
+  color: #3d4366;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- Word fields (add-word dialog and the word panel) ---- */
+.word-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.word-fields label {
+  display: grid;
+  gap: 6px;
+}
+
+/* Label text and its coloured badge on one line, the same height in every column */
+.word-fields .field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.word-fields input,
+.word-fields select,
+.word-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: var(--white);
+}
+
+.word-fields-term {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.word-fields-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ai-fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #283593, #6b50e3);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-fill:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .word-fields-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phonetic on its own line under the word in the table */
+.word-phonetic.block {
+  display: block;
+  margin: 2px 0 0;
 }

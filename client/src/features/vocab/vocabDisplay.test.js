@@ -30,3 +30,26 @@ test('wordForm starts as a noun and copies a word being edited', () => {
   assert.equal(wordForm().type, 'n')
   assert.equal(wordForm({ type: 'v', term: 'go', meaning: 'đi', verbForms: 'went' }).verbForms, 'went')
 })
+
+test('a word and its phrase share a colour family, in two shades', async () => {
+  const { typeClass, levelClass, hasVerbForms } = await import('./vocabDisplay.js')
+  assert.equal(typeClass('v'), 'word-type verb word')
+  assert.equal(typeClass('phrv'), 'word-type verb phrase')
+  assert.equal(typeClass('np'), 'word-type noun phrase')
+  assert.equal(typeClass('nope'), 'word-type other word')
+  assert.equal(levelClass('C1'), 'level-badge band-c')
+  assert.equal(levelClass(''), '')
+  assert.equal(hasVerbForms('phrv'), true)
+  assert.equal(hasVerbForms('n'), false)
+})
+
+test('withSuggestion fills the form but keeps the term and the example from the passage', async () => {
+  const { withSuggestion } = await import('./vocabDisplay.js')
+  const form = { term: 'mitigate', type: 'other', meaning: '', example: 'Trees mitigate heat.', level: '' }
+  const merged = withSuggestion(form, { term: 'MITIGATE', type: 'v', level: 'C1', meaning: 'giảm nhẹ', example: 'AI example.' })
+  assert.equal(merged.term, 'mitigate')
+  assert.equal(merged.type, 'v')
+  assert.equal(merged.level, 'C1')
+  assert.equal(merged.example, 'Trees mitigate heat.')
+  assert.equal(withSuggestion({ ...form, example: '' }, { example: 'AI example.' }).example, 'AI example.')
+})

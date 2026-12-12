@@ -63,9 +63,11 @@ Client hiển thị thông báo tiếng Việt dựa trên `code`, không hiển
 | 422 | `NO_QUESTIONS` | Bắt đầu làm một đề (hoặc các phần đã chọn) chưa có câu hỏi nào |
 | 422 | `IMPORT_EMPTY` | Nhập đề từ file nhưng không đọc được chữ hoặc AI không tìm thấy câu hỏi nào |
 | 429 | `TOO_MANY_GUESTS` | Tạo quá 10 tài khoản khách trong một giờ từ cùng một địa chỉ IP |
+| 429 | `TOO_MANY_AI_WORDS` | Dùng "AI tự điền" từ vựng quá 60 lần trong một ngày (mỗi người dùng) |
 | 429 | `TOO_MANY_IMPORTS` | Nhập quá 10 file đề trong một ngày (mỗi người dùng) |
 | 500 | `INTERNAL_ERROR` | Lỗi không lường trước; xem log trên Render |
 | 502 | `AI_FEEDBACK_FAILED` | Gemini lỗi hoặc hết hạn mức (US49) |
+| 502 | `AI_WORD_FAILED` | Gemini không gợi ý được chi tiết từ vựng hoặc server chưa có API key |
 | 502 | `AI_IMPORT_FAILED` | Gemini không đọc được file đề, hết hạn mức miễn phí hoặc server chưa có API key |
 | 503 | `DATABASE_UNAVAILABLE` | Mất kết nối MongoDB |
 
