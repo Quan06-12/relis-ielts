@@ -18,7 +18,8 @@
 }
 
 .new-test-form h1 {
-  margin-bottom: 0;
+  margin: 0;
+  font-size: 26px;
 }
 
 .new-test-form .editor-button.primary {
@@ -910,16 +911,22 @@ fieldset.editor-field {
 }
 
 .import-notes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 4px 0 0;
-  padding-left: 18px;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
 }
 
-.import-notes li + li {
-  margin-top: 4px;
+/* A wider box for the longer explanation; it opens upwards, so it never runs past the bottom
+   of the window (and, hidden, does not make the page taller) */
+.import-notes .help-tip [role='tooltip'] {
+  top: auto;
+  bottom: calc(100% + 8px);
+  width: 380px;
 }
 
 /* After an import: what the teacher still has to check */

@@ -140,11 +140,15 @@ export default function NewTestForm() {
                 </span>
               )}
             </label>
-            <ul className="import-notes">
-              <li>AI tự nhận passage{skill === 'listening' ? ' (transcript)' : ''}, dạng câu hỏi và đáp án nếu file có phần đáp án. AI không tự giải đề: câu không có đáp án trong file sẽ để trống.</li>
-              <li>Đề được lưu thành bản nháp. Hãy kiểm tra lại từng câu trước khi xuất bản. Ảnh trong file (bản đồ, sơ đồ) và audio bạn tự tải lên sau.</li>
-              <li>File được gửi tới Google Gemini (bản miễn phí) để đọc. Google có thể dùng nội dung này để cải thiện dịch vụ, nên đừng tải lên tài liệu riêng tư. Mỗi ngày nhập tối đa 10 file.</li>
-            </ul>
+            <p className="import-notes">
+              Đề được lưu thành bản nháp để bạn kiểm tra · tối đa 10 file mỗi ngày
+              <span className="help-tip">
+                <button type="button" aria-label="Cách AI đọc file đề" aria-describedby="import-help">?</button>
+                <span role="tooltip" id="import-help">
+                  AI tự nhận passage{skill === 'listening' ? ' (transcript)' : ''}, dạng câu hỏi và đáp án nếu file có phần đáp án; AI không tự giải đề, câu không có đáp án sẽ để trống. Ảnh trong file (bản đồ, sơ đồ) và audio bạn tự tải lên sau. File được gửi tới Google Gemini (bản miễn phí); Google có thể dùng nội dung này để cải thiện dịch vụ, nên đừng tải lên tài liệu riêng tư.
+                </span>
+              </span>
+            </p>
           </div>
         ) : (
         <ChoiceTiles
