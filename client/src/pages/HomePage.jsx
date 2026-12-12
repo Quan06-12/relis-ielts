@@ -50,8 +50,11 @@ export default function HomePage() {
   return (
     <main className="page home-page">
       <div className="page-heading">
-        <h1>Chào {user.name}, hôm nay {todayLabel()}</h1>
-        <p className="page-subtitle">Tiếp tục giữ nhịp luyện đề mỗi ngày.</p>
+        <h1>
+          Chào {user.name},
+          <br />
+          Hôm nay {todayLabel()}
+        </h1>
       </div>
       {error && <p className="library-message error">{error}</p>}
 
