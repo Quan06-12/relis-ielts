@@ -607,3 +607,29 @@
     font-size: 12.5px;
   }
 }
+
+/* "Làm tiếp" and, beside it, a quieter "Làm lại từ đầu" (deletes the unfinished attempt) */
+.continue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.continue-restart {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+.continue-restart:hover {
+  opacity: 1;
+}

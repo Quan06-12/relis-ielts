@@ -56,14 +56,17 @@ export async function startAttempt(request, response) {
     throw notFound('Test')
   }
 
-  // Only one unfinished attempt per test: offer to continue it instead (US33)
+  // Only one unfinished attempt per test: offer to continue it instead (US33),
+  // or, with restart: true ("Làm lại từ đầu"), throw it away: it is deleted and never counted
   const unfinished = await Attempt.findOne({ userId: request.userId, testId: test._id, status: 'in_progress' })
-  if (unfinished && !isPastDeadline(unfinished)) {
+  if (unfinished && request.body?.restart === true) {
+    await unfinished.deleteOne()
+  } else if (unfinished && !isPastDeadline(unfinished)) {
     throw new AppError(409, 'ATTEMPT_IN_PROGRESS', 'You already have an unfinished attempt on this test', {
       attemptId: unfinished.id,
     })
-  }
-  if (unfinished) {
+  } else if (unfinished) {
+    // Its time ran out while the page was closed: submit what was saved
     await submit(unfinished)
   }
 
@@ -221,6 +224,7 @@ export async function listMyAttempts(request, response) {
       submittedAt: attempt.submittedAt,
       test: test ? { id: test.id, title: test.title, skill: test.skill, kind: test.kind, coverUrl: test.coverUrl } : null,
       class: fromClass ? { id: fromClass.id, name: fromClass.name } : null,
+      assignmentId: attempt.assignmentId ? String(attempt.assignmentId) : null,
     }
   })
 

@@ -264,3 +264,20 @@ test('an attempt in exam style keeps its style after a reload', async () => {
   const reopened = await request(app).get(`/api/attempts/${started.body.attempt.id}`).set('Authorization', authHeader)
   assert.equal(reopened.body.attempt.mode.style, 'exam')
 })
+
+test('restart: true deletes the unfinished attempt and starts a new one', async () => {
+  const { authHeader, test: savedTest } = await setUp()
+  const first = await request(app).post('/api/attempts').set('Authorization', authHeader).send({ testId: savedTest.id, mode: fullMode })
+
+  const again = await request(app)
+    .post('/api/attempts')
+    .set('Authorization', authHeader)
+    .send({ testId: savedTest.id, mode: fullMode, restart: true })
+
+  assert.equal(again.status, 201)
+  assert.notEqual(again.body.attempt.id, first.body.attempt.id)
+  const old = await request(app).get(`/api/attempts/${first.body.attempt.id}`).set('Authorization', authHeader)
+  assert.equal(old.status, 404)
+  const mine = await request(app).get('/api/attempts?status=in_progress').set('Authorization', authHeader)
+  assert.deepEqual(mine.body.items.map((item) => item.id), [again.body.attempt.id])
+})

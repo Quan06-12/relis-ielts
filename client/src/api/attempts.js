@@ -3,8 +3,9 @@ import http from './http.js'
 // POST /attempts — start a test; returns { attempt, test }
 // classId is set when the test is started from a class library, so it shows in the gradebook;
 // assignmentId when it is homework (the server then takes the class from the assignment)
-export async function startAttempt(testId, mode, classId = null, assignmentId = null) {
-  const response = await http.post('/attempts', { testId, mode, classId, assignmentId })
+// restart = true throws away an unfinished attempt on this test (it is deleted, never counted)
+export async function startAttempt(testId, mode, classId = null, assignmentId = null, { restart = false } = {}) {
+  const response = await http.post('/attempts', { testId, mode, classId, assignmentId, ...(restart ? { restart: true } : {}) })
   return response.data
 }
 

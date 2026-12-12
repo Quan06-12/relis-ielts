@@ -525,6 +525,10 @@ paths:
                   oneOf:
                     - $ref: '#/components/schemas/Id'
                     - type: 'null'
+                restart:
+                  type: boolean
+                  default: false
+                  description: '"Làm lại từ đầu": when true, an unfinished attempt on this test is deleted (never counted) instead of returning 409 `ATTEMPT_IN_PROGRESS`'
                 assignmentId:
                   description: |
                     Set when the test is taken as a class assignment (US44); the class is then taken from the assignment.
