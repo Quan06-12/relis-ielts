@@ -12,6 +12,7 @@ const SKILL_LABEL = { reading: 'Reading', listening: 'Listening' }
 export default function TodayRow({ unfinished }) {
   const [suggestions, setSuggestions] = useState(null)
   const [testToStart, setTestToStart] = useState(null)
+  const [isRestarting, setIsRestarting] = useState(false)
 
   useEffect(() => {
     listMyTests({ source: 'system', status: 'published', done: 'false', limit: 20 })
@@ -33,7 +34,21 @@ export default function TodayRow({ unfinished }) {
               {SKILL_LABEL[current.test?.skill] ?? ''} · bắt đầu lúc {shortDeadline(current.startedAt)}
               {unfinished.length > 1 ? ` · còn ${unfinished.length - 1} bài dở khác` : ''}
             </p>
-            <Link to={`/attempts/${current.id}`} className="continue-button">Làm tiếp →</Link>
+            <div className="continue-actions">
+              <Link to={`/attempts/${current.id}`} className="continue-button">Làm tiếp →</Link>
+              {current.test && (
+                <button type="button" className="continue-restart" onClick={() => setIsRestarting(true)}>Làm lại từ đầu</button>
+              )}
+            </div>
+            {isRestarting && (
+              <ModeDialog
+                testId={current.test.id}
+                classId={current.class?.id ?? null}
+                assignmentId={current.assignmentId ?? null}
+                replaceAttemptId={current.id}
+                onClose={() => setIsRestarting(false)}
+              />
+            )}
           </>
         ) : (
           <>

@@ -186,6 +186,7 @@ function HistoryStats() {
 // Attempts that were started but not submitted, with a button to continue
 function Unfinished() {
   const [items, setItems] = useState([])
+  const [restarting, setRestarting] = useState(null) // the unfinished attempt to throw away and do again
 
   useEffect(() => {
     listMyAttempts({ status: 'in_progress', limit: 5 })
@@ -205,9 +206,21 @@ function Unfinished() {
             <strong>{attempt.test?.title ?? 'Đề đã bị xoá'} · {modeLabel(attempt).split(' · ')[1]}</strong>
             <span>Bắt đầu {whenLabel(attempt.startedAt).toLowerCase()}{attempt.class && ` · lớp ${attempt.class.name}`}</span>
           </div>
+          {attempt.test && (
+            <button type="button" className="secondary-button" onClick={() => setRestarting(attempt)}>Làm lại</button>
+          )}
           <Link to={`/attempts/${attempt.id}`} className="primary-button">Tiếp tục</Link>
         </div>
       ))}
+      {restarting && (
+        <ModeDialog
+          testId={restarting.test.id}
+          classId={restarting.class?.id ?? null}
+          assignmentId={restarting.assignmentId ?? null}
+          replaceAttemptId={restarting.id}
+          onClose={() => setRestarting(null)}
+        />
+      )}
     </section>
   )
 }
