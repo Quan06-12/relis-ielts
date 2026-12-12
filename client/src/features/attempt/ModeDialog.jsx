@@ -105,12 +105,11 @@ export default function ModeDialog({ testId, classId = null, assignmentId = null
         <label className={style === 'practice' ? 'mode-style practice selected' : 'mode-style practice'}>
           <input type="radio" name="mode-style" checked={style === 'practice'} onChange={() => setStyle('practice')} />
           <strong>Luyện tập</strong>
-          <span>{test.skill === 'listening' ? 'Nền ngà dịu mắt, tua audio và đổi tốc độ thoải mái' : 'Nền ngà dịu mắt như giấy, đọc lâu không mỏi'}</span>
+          <span>Background dịu mắt</span>
         </label>
         <label className={style === 'exam' ? 'mode-style exam selected' : 'mode-style exam'}>
           <input type="radio" name="mode-style" checked={style === 'exam'} onChange={() => setStyle('exam')} />
           <strong>Thi thật</strong>
-          <span>{test.skill === 'listening' ? 'Nền trắng như phòng thi, audio không tua được, tốc độ 1.0x' : 'Nền trắng như màn hình thi trên máy'}</span>
         </label>
       </fieldset>
 
